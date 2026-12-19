@@ -1,0 +1,43 @@
+[package]
+name = "fluw"
+version = "0.3.0"
+description = "An IDE for Roblox games, driven by Claude Code and Codex"
+authors = ["Fluw contributors"]
+license = "MIT"
+repository = "https://github.com/conception-world/Fluw"
+edition = "2024"
+
+[lib]
+name = "fluw_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+dirs = "7"
+dunce = "1"
+ignore = "0.4"
+regex = "1"
+tauri-plugin-opener = "2"
+toml = "0.9"
+toml_edit = "0.23"
+notify-debouncer-full = "0.8"
+trash = "5.4.0"
+portable-pty = "0.9"
+base64 = "0.22"
+getrandom = "0.4"
+sha2 = "0.11.3"
+tungstenite = "0.30"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Power", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
+[dev-dependencies]
+tempfile = "3"

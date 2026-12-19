@@ -1,0 +1,14 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+App/
+Dados/
+test-results/
+playwright-report/
+src-tauri/binaries/
+.vitest/
+.vscode/
+src-tauri/resources/freellm/*
+!src-tauri/resources/freellm/.gitkeep
+vendor/freellmapi/node_modules/

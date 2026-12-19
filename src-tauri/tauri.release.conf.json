@@ -1,0 +1,6 @@
+{
+  "identifier": "io.github.conception-world.fluw",
+  "bundle": {
+    "createUpdaterArtifacts": true
+  }
+}

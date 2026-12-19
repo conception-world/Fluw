@@ -1,0 +1,50 @@
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6 { margin: 12px 0 6px; color: var(--t1); font-family: var(--font-ui); font-weight: 600; }
+.md h1 { font-size: 15px; line-height: 22px; }
+.md h2 { font-size: 14px; line-height: 20px; }
+.md h3, .md h4, .md h5, .md h6 { font-size: 13px; line-height: 20px; }
+.md p { margin: 0 0 8px; }
+.md ul, .md ol { margin: 0 0 8px; padding-left: 20px; }
+.md li.task { list-style: none; margin-left: -20px; display: flex; align-items: baseline; gap: 8px; }
+.md li.task > p { margin: 0; }
+.md li.task.done { color: var(--t3); text-decoration: line-through; }
+.md input[type='checkbox'] { appearance: none; flex: none; width: 13px; height: 13px; margin: 0; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--t3); cursor: pointer; align-self: center; position: relative; top: 1px; }
+
+.md input[type='checkbox']:disabled { cursor: default; }
+.md input[type='checkbox']:checked { background: var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 10px no-repeat; box-shadow: none; }
+.md pre.code { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; background: var(--well); color: var(--t1); font: 12px/18px var(--font-code); white-space: pre; overflow-x: auto; }
+.md :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--well); font: 12px var(--font-code); color: var(--t1); }
+.md .kw { color: var(--syn-kw); }
+.md .fn { color: var(--syn-fn); }
+.md .bi, .md .num { color: var(--syn-bi); }
+.md .str { color: var(--syn-str); }
+.md .cm { color: var(--syn-cm); }
+.md table { width: 100%; margin: 0 0 8px; border-collapse: collapse; font-size: 12px; }
+.md th, .md td { padding: 4px 8px; text-align: left; box-shadow: inset 0 -1px 0 var(--hair); }
+.md th { color: var(--t3); font-weight: 500; }
+.md blockquote { margin: 0 0 8px; padding-left: 10px; box-shadow: inset 2px 0 0 var(--hair); color: var(--t3); }
+.md hr { height: 1px; margin: 10px 0; border: 0; background: var(--hair); }
+.md img { max-width: 100%; border-radius: 6px; }
+.md mark { padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--t1); }
+.md s { color: var(--t3); }
+.md a[data-wikilink], .md a[data-href] { outline-offset: 2px; color: var(--acc-t); text-decoration: none; cursor: pointer; }
+.md a[data-href]:hover { text-decoration: underline; }
+.md a.missing, .md span.missing { color: var(--t3); text-decoration: underline dotted; text-underline-offset: 3px; }
+.md a.embed::before { content: '↳ '; color: var(--t3); }
+.md [data-tag] { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc-t); font-size: 12px; line-height: 18px; vertical-align: 1px; }
+.md .callout { --callout: var(--acc); margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--fill); box-shadow: inset 2px 0 0 var(--callout); }
+.md .callout[data-type='warning'], .md .callout[data-type='example'] { --callout: var(--warn); }
+.md .callout[data-type='danger'], .md .callout[data-type='bug'], .md .callout[data-type='failure'] { --callout: var(--bad); }
+.md .callout[data-type='tip'], .md .callout[data-type='success'] { --callout: var(--good); }
+.md .callout[data-type='quote'] { --callout: var(--t3); }
+.md .callout-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 500; color: var(--t1); }
+.md .callout-icon, .md .callout-fold { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.md .callout-icon { color: var(--callout); }
+.md .callout-fold { margin-left: auto; color: var(--t3); transition: transform var(--fast) var(--ease); }
+.md .callout[data-fold] .callout-title { cursor: pointer; }
+.md .callout[data-fold='closed'] .callout-body { display: none; }
+.md .callout[data-fold='closed'] .callout-title { margin-bottom: 0; }
+.md .callout[data-fold='closed'] .callout-fold { transform: rotate(-90deg); }
+.md .callout-body > :last-child { margin-bottom: 0; }
