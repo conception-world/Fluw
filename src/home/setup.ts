@@ -1,8 +1,10 @@
 import { STUDIO_MCP_OFF, type RobloxMcp } from '../settings/ipc'
 
-export type SetupState = { claude: boolean; codex: boolean; git: boolean; studio: RobloxMcp }
+export type AgentSetup = { installed: boolean; signedIn: boolean }
 
-export type SetupItem = { id: 'claude' | 'codex' | 'git' | 'studio'; name: string; done: boolean; needed: boolean; text: string; url?: string; connect?: boolean }
+export type SetupState = { claude: AgentSetup; codex: AgentSetup; git: boolean; studio: RobloxMcp }
+
+export type SetupItem = { id: 'claude' | 'codex' | 'git' | 'studio'; name: string; done: boolean; needed: boolean; text: string; url?: string; connect?: boolean; signIn?: boolean }
 
 export const SETUP_LINKS = {
   claude: 'https://code.claude.com/docs/en/setup',
@@ -12,12 +14,24 @@ export const SETUP_LINKS = {
 }
 
 export function setupItems(s: SetupState): SetupItem[] {
-  const agent = s.claude || s.codex
+  const ready = (a: AgentSetup) => a.installed && a.signedIn
+  const agent = ready(s.claude) || ready(s.codex)
   const unlinked = s.studio.launcher && (s.studio.claude === 'missing' || s.studio.codex === 'missing')
-  const agentText = (done: boolean, what: string) => (done ? 'Installed' : agent ? `Optional. ${what}` : what)
+  const agentItem = (id: 'claude' | 'codex', name: string, a: AgentSetup, what: string): SetupItem => {
+    const todo = a.installed ? 'Sign in to use your plan' : what
+    return {
+      id,
+      name,
+      done: ready(a),
+      needed: !agent,
+      text: ready(a) ? 'Signed in' : agent ? `Optional. ${todo}` : todo,
+      url: a.installed ? undefined : SETUP_LINKS[id],
+      signIn: a.installed && !a.signedIn,
+    }
+  }
   return [
-    { id: 'claude', name: 'Claude Code', done: s.claude, needed: !agent, text: agentText(s.claude, 'Runs Claude and the free models'), url: SETUP_LINKS.claude },
-    { id: 'codex', name: 'Codex', done: s.codex, needed: !agent, text: agentText(s.codex, 'Runs OpenAI models'), url: SETUP_LINKS.codex },
+    agentItem('claude', 'Claude Code', s.claude, 'Runs Claude and the free models'),
+    agentItem('codex', 'Codex', s.codex, 'Runs OpenAI models'),
     { id: 'git', name: 'Git', done: s.git, needed: !s.git, text: s.git ? 'Installed' : 'Needed for the Git panel and for cloning', url: SETUP_LINKS.git },
     {
       id: 'studio',

@@ -1,6 +1,6 @@
 [package]
 name = "fluw"
-version = "0.3.0"
+version = "0.3.1"
 description = "An IDE for Roblox games, driven by Claude Code and Codex"
 authors = ["Fluw contributors"]
 license = "MIT"

@@ -98,7 +98,7 @@ pub async fn term_open(
     rows: u16,
 ) -> Result<(), String> {
     let label = window.label().to_string();
-    let cwd = std::path::PathBuf::from(&project);
+    let cwd = if project.is_empty() { dirs::home_dir().ok_or("Can't find your home folder")? } else { std::path::PathBuf::from(&project) };
     let settings = crate::settings::path(&data);
     let Spawned { term, mut reader, mut child } = blocking(move || {
         if !cwd.is_dir() {
