@@ -1,6 +1,8 @@
 mod download;
 mod framing;
 
+pub(crate) use download::{curl, sha256_hex};
+
 use crate::chat_commands::blocking;
 use crate::store::DataDir;
 use framing::{Decoder, encode};

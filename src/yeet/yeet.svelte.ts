@@ -15,7 +15,7 @@ export type ChipTone = 'good' | 'busy' | 'away' | 'bad'
 
 export const LOG_LIMIT = 500
 
-export const yeet = $state<{ status: YeetStatus; log: string[]; ui: 'create' | null; busy: boolean; syncing: boolean }>({
+export const yeet = $state<{ status: YeetStatus; log: string[]; ui: 'create' | 'guide' | null; busy: boolean; syncing: boolean }>({
   status: { phase: { kind: 'stopped' }, connected: false, remember: false, daemonFound: true },
   log: [],
   ui: null,
@@ -23,7 +23,7 @@ export const yeet = $state<{ status: YeetStatus; log: string[]; ui: 'create' | n
   syncing: false,
 })
 
-export const NO_PLUGIN = 'Open the place in Studio with the Yeet plugin on, then sync again'
+export const NO_PLUGIN = 'Studio isn\'t connected to Yeet. Open Set up Yeet from the Studio button at the top left'
 export const REVIEW_IN_STUDIO = 'Review the sync in Studio'
 export const NOT_TAKEN = 'No other editor is running Yeet'
 
@@ -78,6 +78,7 @@ export function chipView(studio: StudioState, phase: YeetPhase, connected = true
 }
 
 export type MenuActions = {
+  guide: () => void
   toggle: () => void
   takeOver: () => void
   syncStudio: () => void
@@ -91,7 +92,7 @@ export function yeetMenu(status: YeetStatus, a: MenuActions): MenuItem[] {
   const { kind } = status.phase
   const on = kind === 'running' || kind === 'starting'
   const elsewhere = ownedElsewhere(status.phase)
-  const items: MenuItem[] = [{ label: on ? 'Stop Yeet' : 'Start Yeet', run: a.toggle, disabled: elsewhere }]
+  const items: MenuItem[] = [{ label: 'Set up Yeet…', run: a.guide }, { label: on ? 'Stop Yeet' : 'Start Yeet', run: a.toggle, disabled: elsewhere }]
   if (elsewhere) items.push({ label: 'Take over Yeet', run: a.takeOver })
   items.push(
     { separator: true },
@@ -126,7 +127,11 @@ async function act<T>(task: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export const startYeet = () => act(ipc.yeetStart).then((s) => s && apply(s))
+export async function startYeet(ask = true): Promise<void> {
+  if (ask && (await act(ipc.yeetHasProject)) === false) return openGuide()
+  const s = await act(ipc.yeetStart)
+  if (s) apply(s)
+}
 export const stopYeet = () => act(ipc.yeetStop).then((s) => s && apply(s))
 export const takeOver = async () => {
   if (!ownedElsewhere(yeet.status.phase)) return toast(NOT_TAKEN)
@@ -166,8 +171,10 @@ export function showLog() {
 }
 
 export const openCreate = () => void (yeet.ui = 'create')
+export const openGuide = () => void (yeet.ui = 'guide')
 
 export const menuActions: MenuActions = {
+  guide: openGuide,
   toggle: () => void toggleYeet(),
   takeOver: () => void takeOver(),
   syncStudio: () => void syncFrom('studio'),
@@ -196,10 +203,11 @@ export function watchYeet(): () => void {
       if (!live) return
       apply(status)
       yeet.log = log.slice(-LOG_LIMIT)
-      if (status.remember && status.phase.kind === 'stopped') void startYeet()
+      if (status.remember && status.phase.kind === 'stopped') void startYeet(false)
     })
     .catch(fail)
   const disposers = [
+    register({ id: 'yeet.guide', label: 'Yeet: Set up', run: openGuide }),
     register({ id: 'yeet.start', label: 'Yeet: Start', run: () => void startYeet() }),
     register({ id: 'yeet.stop', label: 'Yeet: Stop', run: () => void stopYeet() }),
     register({ id: 'yeet.takeOver', label: 'Yeet: Take over', run: () => void takeOver() }),

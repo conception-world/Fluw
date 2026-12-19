@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { inTauri } from '../lib/ipc'
+import { inTauri, sample } from '../lib/ipc'
 
 export type Provider = 'claude' | 'codex'
 export type Window = { key: string; label: string; percent: number; resetsAt: number | null; blocked: boolean }
@@ -46,9 +46,12 @@ const fakeClis: Cli[] = [
 
 const listeners = new Set<(accounts: Account[]) => void>()
 const publish = () => listeners.forEach((fn) => fn(structuredClone(fakeAccounts)))
-const copy = () => structuredClone(fakeAccounts)
+const copy = () => structuredClone(fakeAccounts).map((a) => (sample('login') === 'out' ? { ...a, loggedIn: false, email: null, plan: null, windows: [] } : a))
 
-export const clisStatus = (): Promise<Cli[]> => (inTauri ? invoke('clis_status') : Promise.resolve(structuredClone(fakeClis)))
+const missing = (p: Provider) => [p, 'all'].includes(sample('cli') ?? '')
+
+export const clisStatus = (): Promise<Cli[]> =>
+  inTauri ? invoke('clis_status') : Promise.resolve(fakeClis.map((c) => (missing(c.provider) ? { ...c, installed: false, version: null, latest: null } : structuredClone(c))))
 
 export const accountsList = (): Promise<Account[]> => (inTauri ? invoke('accounts_list') : Promise.resolve(copy()))
 

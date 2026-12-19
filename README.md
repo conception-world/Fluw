@@ -16,8 +16,9 @@ Fluw runs on Windows 10 and 11 (x64).
 
 ## What you need
 
-- **Claude Code or Codex**, signed in with your own account. Fluw starts the official CLI. It
-  doesn't proxy or store your conversations anywhere else.
+- **Claude Code or Codex**, signed in with your own account: Claude Code with your Claude
+  account, Codex with your ChatGPT account. Fluw's home screen installs either one and signs you
+  in. Fluw starts the official CLI. It doesn't proxy or store your conversations anywhere else.
   - Claude Code: https://code.claude.com/docs/en/setup
   - Codex: https://developers.openai.com/codex/cli
 - **Roblox Studio** with the Studio MCP turned on. In Studio, open Assistant, choose … › Manage MCP
@@ -31,7 +32,8 @@ Optional:
   router. Add keys from the free tiers you want to use under Settings › Free models. The keys stay
   in the Windows Credential Manager, and requests go from your computer straight to each provider.
 - **The Yeet plugin** keeps files on disk and the place in sync, so you can work on scripts as
-  files. Fluw works without it. Get it from https://github.com/conception-world/Yeet.
+  files. Fluw works without it. Install it from Fluw's home screen, or open a project and choose
+  Set up Yeet from the Studio chip, which walks you through the steps.
 
 ## Install
 

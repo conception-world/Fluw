@@ -4,7 +4,7 @@
   import Menu from '../ui/Menu.svelte'
   import { toast } from '../ui/toast.svelte'
   import type { MenuItem } from '../lib/menu'
-  import { menuActions, ownedElsewhere, pairStudio, phaseLine, takeOver, toggleYeet, yeet, yeetMenu } from '../yeet/yeet.svelte'
+  import { menuActions, openGuide, ownedElsewhere, phaseLine, takeOver, toggleYeet, yeet, yeetMenu } from '../yeet/yeet.svelte'
   import { usesYeet } from '../yeet/ipc'
   import { CLI_NAMES } from './mcp'
   import { robloxMcpStatus, STUDIO_MCP_OFF, type Cli, type RobloxMcp } from './ipc'
@@ -49,10 +49,13 @@
     </div>
     <div class="row" role="group" aria-label="Yeet" oncontextmenu={(e) => context(e, 'Yeet', yeetMenu(yeet.status, menuActions))}>
       <div class="txt"><b>Yeet</b><span title={yeetText}>{yeetText}</span></div>
+      {#if !(running && yeet.status.connected)}
+        <Button variant="ghost" onclick={openGuide}>Set up</Button>
+      {/if}
       {#if ownedElsewhere(phase)}
         <Button onclick={() => void takeOver()}>Take over Yeet</Button>
       {:else if running}
-        <Button disabled={!yeet.status.connected} hint="Open Studio with the Yeet plugin first" onclick={() => void pairStudio()}>Pair Studio</Button>
+        <Button onclick={() => void toggleYeet()}>Stop Yeet</Button>
       {:else}
         <Button onclick={() => void toggleYeet()}>Start Yeet</Button>
       {/if}

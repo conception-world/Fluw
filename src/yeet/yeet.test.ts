@@ -53,7 +53,7 @@ describe('chip', () => {
   })
 })
 
-const actions = Object.fromEntries(['toggle', 'takeOver', 'syncStudio', 'syncIde', 'pair', 'create', 'showLog'].map((k) => [k, () => {}])) as MenuActions
+const actions = Object.fromEntries(['guide', 'toggle', 'takeOver', 'syncStudio', 'syncIde', 'pair', 'create', 'showLog'].map((k) => [k, () => {}])) as MenuActions
 const entry = (phase: YeetPhase, connected = false): Record<string, boolean | undefined> => {
   const status: YeetStatus = { phase, connected, remember: false, daemonFound: true }
   return Object.fromEntries(yeetMenu(status, actions).flatMap((i) => ('separator' in i ? [] : [[i.label, i.disabled ?? false]])))
@@ -83,8 +83,8 @@ describe('menu', () => {
     expect(phases.map((p) => entry(p)['Create project…'])).toEqual([false, true, true, false, true])
   })
 
-  it('always shows the log', () => {
-    for (const p of phases) expect(entry(p)['Show log']).toBe(false)
+  it('always shows the log and the setup guide', () => {
+    for (const p of phases) expect(entry(p)).toMatchObject({ 'Show log': false, 'Set up Yeet…': false })
   })
 })
 

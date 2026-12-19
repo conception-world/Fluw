@@ -4,6 +4,9 @@
   import Button from '../ui/Button.svelte'
   import Menu from '../ui/Menu.svelte'
   import Pick from './Pick.svelte'
+  import AgentTask from '../accounts/AgentTask.svelte'
+  import { agentTask, startInstall } from '../accounts/task.svelte'
+  import { agentStep } from '../home/setup'
   import { confirm } from '../ui/confirm.svelte'
   import type { MenuItem } from '../lib/menu'
   import { currentMeta } from '../chat/state.svelte'
@@ -13,7 +16,6 @@
   import { saveSettings, settings } from './store.svelte'
   import { openUrl } from '../chat/ipc'
   import { toast } from '../ui/toast.svelte'
-  import { SETUP_LINKS } from '../home/setup'
 
   const PROVIDERS: Provider[] = ['claude', 'codex']
   const OUT_LABELS = { free: 'Continue on free models', wait: 'Wait for the next reset' } as const
@@ -140,7 +142,7 @@
 
   const unreadable = (account: Account) => account.loggedIn && account.readAt > 0 && !account.windows.length
   const subline = (account: Account) =>
-    [maskEmail(account.email), account.plan, unreadable(account) ? 'usage unavailable' : ''].filter(Boolean).join(' · ') || (account.loggedIn ? 'Reading plan…' : 'Not signed in')
+    [maskEmail(account.email), account.plan, unreadable(account) ? 'usage unavailable' : ''].filter(Boolean).join(' · ') || (account.loggedIn ? 'Reading plan…' : agentTask.current?.account === account.id ? 'Finish signing in above' : 'Not signed in')
 </script>
 
 <section>
@@ -151,15 +153,21 @@
     {@const cli = cliOf(provider)}
     {@const own = ofProvider(provider)}
     {@const states = rowStates(own, inUseId(accounts.list, provider, chat), settings.value, now)}
+    {@const where = `settings:${provider}`}
+    {@const busy = agentTask.current?.where === where}
+    {@const step = cli && !(cli.installed && own.some((a) => a.loggedIn)) ? agentStep({ installed: cli.installed, signedIn: false, canInstall: !!cli.installCall }, provider) : null}
     <div class="card">
       <div class="head">
         <span class="name">{PROVIDER_NAMES[provider]}</span>
         <span class="meta">{meta(cli)}</span>
         <div class="right">
-          {#if cli && !cli.installed && !cli.installCall}
-            <Button variant="primary" icon={ExternalLink} onclick={() => void openUrl(SETUP_LINKS[provider]).catch((e) => toast(String(e)))}>Get {PROVIDER_NAMES[provider]}</Button>
-          {:else if cli && !cli.installed}
-            <Button variant="primary" icon={Download} onclick={() => runCli(provider, cli.installCall, 'Install')}>Install</Button>
+          {#if step?.action?.kind === 'link'}
+            {@const link = step.action}
+            <Button variant="primary" icon={ExternalLink} onclick={() => void openUrl(link.url).catch((e) => toast(String(e)))}>{link.label}</Button>
+          {:else if cli && step?.action?.kind === 'install'}
+            <Button variant="primary" icon={Download} disabled={busy} onclick={() => startInstall(cli, where, afterTerminal)}>Install</Button>
+          {:else if step?.action?.kind === 'signIn' && own[0]}
+            <Button variant="primary" disabled={busy} onclick={() => void signIn(own[0].id)}>Sign in</Button>
           {:else}
             {#if cli && canUpdate(cli)}
               <Button variant="ghost" icon={Download} onclick={() => runCli(provider, cli.updateCall!, 'Update')}>Update</Button>
@@ -168,6 +176,8 @@
           {/if}
         </div>
       </div>
+      {#if step}<p class="hint">{step.text}</p>{/if}
+      <div class="slot"><AgentTask {where} /></div>
 
       {#each own as account, i (account.id)}
         {@const five = bar(pickWindow(account, FIVE_KEYS), now)}
@@ -233,7 +243,9 @@
             <div class="meter five"></div>
             <div class="meter week"></div>
           {/if}
-          {#if state.kind === 'signin'}
+          {#if agentTask.current?.account === account.id}
+            <span class="state">Signing in…</span>
+          {:else if state.kind === 'signin'}
             <button class="state signin" onclick={() => void signIn(account.id)}>Sign in</button>
           {:else}
             <span class="state" class:live={state.kind === 'use'} class:out={state.kind === 'limit'}>
@@ -309,6 +321,8 @@
   .head { display: flex; align-items: center; gap: 10px; padding: 8px 16px 4px; }
   .name { font-weight: 500; }
   .meta { font: 12px var(--font-code); color: var(--t3); }
+  .hint { margin: 0; padding: 0 16px 4px; font-size: 12px; line-height: 16px; color: var(--t3); }
+  .slot:has(:global(.task)) { padding: 0 12px 8px; }
   .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
   .acct { display: grid; grid-template-columns: 16px 20px minmax(0, 1fr) 168px 168px 96px; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 10px; border-radius: var(--r-ctl); margin: 0 6px; transition: background-color var(--fast) var(--ease); }
   .acct:hover { background: var(--hair); }

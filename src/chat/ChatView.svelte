@@ -17,6 +17,7 @@
   import { toast } from '../ui/toast.svelte'
   import { confirmState } from '../ui/confirm.svelte'
   import GitSetup from '../review/GitSetup.svelte'
+  import AgentGate from './AgentGate.svelte'
   import ReviewView from '../review/ReviewView.svelte'
   import { closeReview, review } from '../review/review.svelte'
 
@@ -97,6 +98,7 @@
   </div>
   <div class="bottom" hidden={review.open}>
     <div class="stack">
+      <AgentGate />
       {#if gitKnownMissing() && !git.dismissed}<GitSetup />{/if}
       <Todos todos={conv.value.todos} />
       {@render bottom?.()}

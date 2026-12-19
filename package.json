@@ -1,7 +1,7 @@
 {
   "name": "fluw",
   "private": true,
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "An IDE for Roblox games, driven by Claude Code and Codex",
   "license": "MIT",
   "author": "Fluw contributors",
@@ -19,7 +19,8 @@
     "test": "vitest run",
     "tauri": "tauri",
     "yeet-daemon": "node scripts/yeet-daemon.mjs",
-    "freellm": "node scripts/freellm.mjs"
+    "freellm": "node scripts/freellm.mjs",
+    "fresh-user": "node scripts/fresh-user.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.2",

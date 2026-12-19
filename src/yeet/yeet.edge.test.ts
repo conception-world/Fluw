@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   yeetPlugin: vi.fn(),
   yeetLog: vi.fn(),
   yeetTakeOver: vi.fn(),
+  yeetHasProject: vi.fn(),
   fail: vi.fn(),
   toast: vi.fn(),
 }))
@@ -21,6 +22,7 @@ vi.mock('./ipc', () => ({
   yeetPlugin: m.yeetPlugin,
   yeetLog: m.yeetLog,
   yeetTakeOver: m.yeetTakeOver,
+  yeetHasProject: m.yeetHasProject,
   yeetCreate: vi.fn(),
   yeetPair: vi.fn(),
   onYeetChanged: () => Promise.resolve(() => {}),
@@ -35,7 +37,7 @@ vi.mock('../lib/ipc', () => ({ projectOpen: vi.fn() }))
 vi.mock('../frame/layout.svelte', () => ({ frame: { layout: {} }, setLayout: vi.fn() }))
 vi.mock('../terminal/terminals.svelte', () => ({ openPinned: vi.fn() }))
 
-import { NOT_TAKEN, NO_PLUGIN, REVIEW_IN_STUDIO, chipView, syncFrom, takeOver, watchYeet, yeet } from './yeet.svelte'
+import { NOT_TAKEN, NO_PLUGIN, REVIEW_IN_STUDIO, chipView, startYeet, syncFrom, takeOver, watchYeet, yeet } from './yeet.svelte'
 
 const status = (over: Partial<YeetStatus>): YeetStatus => ({ phase: { kind: 'stopped' }, connected: false, remember: false, daemonFound: true, ...over })
 const flush = () => new Promise((done) => setTimeout(done, 0))
@@ -46,7 +48,9 @@ beforeEach(() => {
   m.yeetPlugin.mockResolvedValue(true)
   m.yeetLog.mockResolvedValue([])
   m.yeetStart.mockResolvedValue(status({ phase: { kind: 'starting' } }))
+  m.yeetHasProject.mockResolvedValue(true)
   yeet.status = status({})
+  yeet.ui = null
 })
 
 describe('reopening a project', () => {
@@ -150,5 +154,20 @@ describe('take over from the palette', () => {
     await takeOver()
     expect(m.yeetTakeOver).toHaveBeenCalledTimes(1)
     expect(m.toast).not.toHaveBeenCalled()
+  })
+})
+
+describe('starting Yeet in a folder without a project', () => {
+  it('opens the setup guide instead of letting the daemon crash', async () => {
+    m.yeetHasProject.mockResolvedValue(false)
+    await startYeet()
+    expect(m.yeetStart).not.toHaveBeenCalled()
+    expect(yeet.ui).toBe('guide')
+  })
+
+  it('starts right away when the project file is there', async () => {
+    await startYeet()
+    expect(m.yeetStart).toHaveBeenCalledTimes(1)
+    expect(yeet.ui).toBeNull()
   })
 })

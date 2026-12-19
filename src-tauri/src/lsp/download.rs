@@ -52,7 +52,7 @@ pub fn is_stale(path: &Path, max_age: Duration, now: SystemTime) -> bool {
         .is_none_or(|age| age > max_age)
 }
 
-fn curl(url: &str, dest: &Path) -> Result<(), String> {
+pub(crate) fn curl(url: &str, dest: &Path) -> Result<(), String> {
     let status = command("curl")
         .args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1024", "--speed-time", "30", "-o"])
         .arg(dest)

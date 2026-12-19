@@ -65,7 +65,13 @@ export const yeetCreate = (name: string, overwrite: boolean): Promise<CreateOutc
 
 export const yeetPlugin = (): Promise<boolean> => (inTauri ? invoke('yeet_plugin') : Promise.resolve(true))
 
-export const yeetSync = (from: 'studio' | 'ide'): Promise<void> => (inTauri ? invoke('yeet_sync', { from }) : Promise.resolve())
+export const yeetPluginInstalled = (): Promise<boolean> => (inTauri ? invoke('yeet_plugin_installed') : Promise.resolve(sample('plugin') !== '0'))
+
+export const yeetPluginInstall = (): Promise<void> => (inTauri ? invoke('yeet_plugin_install') : Promise.resolve())
+
+export const yeetHasProject = (): Promise<boolean> => (inTauri ? invoke('yeet_has_project', { project: proj }) : Promise.resolve(sample('yeetProject') !== '0'))
+
+export const yeetSync =(from: 'studio' | 'ide'): Promise<void> => (inTauri ? invoke('yeet_sync', { from }) : Promise.resolve())
 
 export const yeetPair = (): Promise<void> => (inTauri ? invoke('yeet_pair', { project: proj }) : Promise.resolve())
 

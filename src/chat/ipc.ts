@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { inTauri, listenHere, project } from '../lib/ipc'
+import { inTauri, listenHere, project, sample } from '../lib/ipc'
 import type { Attachment, ChatMeta, Command, Model } from './types'
 import { CODEX_SAMPLE_ID, SAMPLE_CHATS, SAMPLE_CODEX_CHAT, SAMPLE_CODEX_LINES, SAMPLE_LINES } from './sample'
 import { isImageName } from './suggest'
@@ -42,7 +42,7 @@ export const chatDelete = (id: string): Promise<void> =>
   inTauri ? invoke('chat_delete', { project: proj, id }) : done
 
 export const chatTranscript = (id: string): Promise<object[]> =>
-  inTauri ? invoke('chat_transcript', { project: proj, id }) : Promise.resolve(id === CODEX_SAMPLE_ID ? SAMPLE_CODEX_LINES : SAMPLE_LINES)
+  inTauri ? invoke('chat_transcript', { project: proj, id }) : Promise.resolve(sample('chat') === 'empty' ? [] : id === CODEX_SAMPLE_ID ? SAMPLE_CODEX_LINES : SAMPLE_LINES)
 
 export const chatSend = (id: string, text: string, attachments: string[]): Promise<void> =>
   inTauri ? invoke('chat_send', { project: proj, id, text, attachments }) : done

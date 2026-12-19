@@ -9,6 +9,8 @@
   import GitView from '../git/GitView.svelte'
   import WorkspaceView from '../workspace/WorkspaceView.svelte'
   import Setup from '../workspace/Setup.svelte'
+  import Welcome from '../chat/Welcome.svelte'
+  import AgentGate from '../chat/AgentGate.svelte'
   import { loadSpace, needsSetup } from '../workspace/space.svelte'
   import { startGit } from '../git/git.svelte'
   import ChatView from '../chat/ChatView.svelte'
@@ -385,8 +387,11 @@
           {:else if chatOpen && !setup}
             <div class="start">
               <span class="startbtns"><IconButton icon={Minus} label="Minimize" onclick={() => setLayout(minimizePane(frame.layout, 'chat'), { now: true })} /><IconButton icon={X} label="Close" keys="Mod+Alt+B" onclick={() => setLayout(closePane(frame.layout, 'chat'), { now: true })} /></span>
-              <p class="empty">Start a chat</p>
-              <Button onclick={() => void newChat().catch((e) => toast(String(e)))}>New chat</Button>
+              <div class="intro">
+                <Welcome agent="Claude Code or Codex" />
+                <AgentGate start />
+                <Button variant="primary" onclick={() => void newChat().catch((e) => toast(String(e)))}>New chat</Button>
+              </div>
             </div>
           {/if}
         </main>
@@ -431,6 +436,7 @@
   .start { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
   .panel { position: relative; flex: none; background: var(--surface); border-radius: var(--r-card); padding: 4px 12px 8px; }
   .startbtns { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; }
-  .empty { margin: 0; padding: 8px; color: var(--t3); }
+  .intro { width: min(560px, calc(100% - 48px)); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .intro > :global(.card) { align-self: stretch; margin: 0; }
 </style>
 

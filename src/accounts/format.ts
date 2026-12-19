@@ -119,6 +119,8 @@ export function newer(latest: string | null, current: string | null): boolean {
 
 export const PROVIDER_NAMES = { claude: 'Claude Code', codex: 'Codex' } as const
 
+export const ACCOUNT_KINDS = { claude: 'Claude account', codex: 'ChatGPT account' } as const
+
 export function chipAccount(accounts: Account[], chat: { operator?: string; account?: string | null } | null): Account | null {
   const provider: Account['provider'] = chat?.operator === 'codex' ? 'codex' : 'claude'
   const id = inUseId(accounts, provider, { operator: provider, account: chat?.operator === provider ? chat.account : null })

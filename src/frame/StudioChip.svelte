@@ -5,6 +5,7 @@
   import { placeItems, studio } from '../studio/studio.svelte'
   import { toast } from '../ui/toast.svelte'
   import CreateDialog from '../yeet/CreateDialog.svelte'
+  import YeetGuide from '../yeet/YeetGuide.svelte'
   import { usesYeet } from '../yeet/ipc'
   import { chipView, menuActions, yeet, yeetMenu } from '../yeet/yeet.svelte'
 
@@ -47,6 +48,8 @@
 
 {#if yeet.ui === 'create'}
   <CreateDialog onclose={() => (yeet.ui = null)} />
+{:else if yeet.ui === 'guide'}
+  <YeetGuide onclose={() => (yeet.ui = null)} />
 {/if}
 
 <style>

@@ -61,6 +61,12 @@ export function openTask(name: string, line: string, onEnd?: () => void): TermTa
   return terms.tabs.find((t) => t.id === tab.id)!
 }
 
+export function soloTab(name: string, line: string): TermTab {
+  serial++
+  const tab = $state<TermTab>({ id: `s${serial}`, name, ptyId: `s${serial}_0`, exited: false, startup: line })
+  return tab
+}
+
 export function closeTerminal(id: string) {
   const at = terms.tabs.findIndex((t) => t.id === id)
   if (at < 0) return

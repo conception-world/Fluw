@@ -5,7 +5,6 @@ import { openTask } from '../terminal/terminals.svelte'
 import { toast } from '../ui/toast.svelte'
 import {
   accountAdd,
-  accountLogin,
   accountRemove,
   accountRename,
   accountsList,
@@ -19,6 +18,7 @@ import {
   type Provider,
 } from './ipc'
 import { PROVIDER_NAMES } from './format'
+import { startSignIn } from './task.svelte'
 
 export const accounts = $state<{ list: Account[]; clis: Cli[]; loaded: boolean }>({ list: [], clis: [], loaded: false })
 
@@ -65,10 +65,11 @@ export function afterTerminal(): void {
   void readUsage(true)
 }
 
-export async function signIn(id: string): Promise<void> {
+export async function signIn(id: string, where?: string): Promise<void> {
+  const provider = accounts.list.find((a) => a.id === id)?.provider
+  if (!provider) return
   try {
-    const login = await accountLogin(id)
-    runInTerminal(login.title, login.line, afterTerminal)
+    await startSignIn(provider, id, where ?? `settings:${provider}`, afterTerminal)
   } catch (e) {
     fail(e)
   }

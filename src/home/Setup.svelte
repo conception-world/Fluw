@@ -1,73 +1,84 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { ExternalLink, X } from '@lucide/svelte'
+  import { Download, ExternalLink } from '@lucide/svelte'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import Button from '../ui/Button.svelte'
-  import IconButton from '../ui/IconButton.svelte'
-  import TerminalView from '../terminal/TerminalView.svelte'
-  import { closeTerminal, openTask, type TermTab } from '../terminal/terminals.svelte'
+  import AgentTask from '../accounts/AgentTask.svelte'
   import { toast } from '../ui/toast.svelte'
   import { openUrl } from '../chat/ipc'
   import { inTauri } from '../lib/ipc'
-  import { accountLogin, accountsList, clisStatus, type Account, type Provider } from '../accounts/ipc'
-  import { PROVIDER_NAMES } from '../accounts/format'
+  import { accountsList, clisStatus, type Account, type Cli, type Provider } from '../accounts/ipc'
+  import { maskEmail } from '../accounts/format'
+  import { agentTask, startInstall, startSignIn } from '../accounts/task.svelte'
   import { gitInstalled, robloxMcpInstall, robloxMcpStatus } from '../settings/ipc'
-  import { needsSetup, setupItems, type SetupItem } from './setup'
+  import { yeetPluginInstalled } from '../yeet/ipc'
+  import { installPlugin } from '../yeet/plugin'
+  import { needsSetup, setupItems, setupLeft, type SetupItem } from './setup'
+
+  const HIDDEN = 'fluw.setup.hidden'
+  const WHERE = 'home'
 
   let items = $state<SetupItem[]>([])
-  let connecting = $state(false)
-  let signing = $state<{ provider: Provider; tab: TermTab } | null>(null)
+  let clis = $state<Cli[]>([])
+  let busy = $state<string | null>(null)
+  let hidden = $state(localStorage.getItem(HIDDEN) === '1')
 
-  const signedIn = (list: Account[], provider: Provider) => list.some((a) => a.provider === provider && a.loggedIn)
+  const needed = $derived(needsSetup(items))
+  const shown = $derived(needed || (setupLeft(items) && !hidden))
+
+  const primary = (list: Account[], provider: Provider) => list.find((a) => a.provider === provider && a.loggedIn)
 
   async function check() {
     try {
-      const [clis, list, git, studio] = await Promise.all([clisStatus(), accountsList(), gitInstalled(), robloxMcpStatus()])
-      const agent = (provider: Provider) => ({ installed: clis.some((c) => c.provider === provider && c.installed), signedIn: signedIn(list, provider) })
-      items = setupItems({ claude: agent('claude'), codex: agent('codex'), git, studio })
-      if (signing && (!needsSetup(items) || signedIn(list, signing.provider))) stopSigning()
+      const [found, list, git, studio, yeet] = await Promise.all([clisStatus(), accountsList(), gitInstalled(), robloxMcpStatus(), yeetPluginInstalled()])
+      clis = found
+      const agent = (provider: Provider) => {
+        const cli = found.find((c) => c.provider === provider)
+        const account = primary(list, provider)
+        return { installed: !!cli?.installed, signedIn: !!account, canInstall: !!cli?.installCall, who: account ? [maskEmail(account.email), account.plan].filter(Boolean).join(' · ') : undefined }
+      }
+      items = setupItems({ claude: agent('claude'), codex: agent('codex'), git, studio, yeet })
     } catch (e) {
       toast(String(e))
     }
   }
 
-  async function signIn(provider: Provider) {
-    try {
-      const login = await accountLogin(provider)
-      stopSigning()
-      signing = { provider, tab: openTask(login.title, login.line, () => void check()) }
-    } catch (e) {
-      toast(String(e))
+  async function run(item: SetupItem) {
+    const action = item.action
+    if (!action) return
+    const provider = item.id as Provider
+    if (action.kind === 'link') return void openUrl(action.url).catch((e) => toast(String(e)))
+    if (action.kind === 'install') {
+      const cli = clis.find((c) => c.provider === provider)
+      if (cli) startInstall(cli, WHERE, () => void check())
+      return
     }
-  }
-
-  function stopSigning() {
-    if (!signing) return
-    const { tab } = signing
-    signing = null
-    closeTerminal(tab.id)
-  }
-
-  $effect(() => {
-    const provider = signing?.provider
-    if (!provider) return
-    const timer = setInterval(() => void accountsList().then((list) => (signedIn(list, provider) ? check() : undefined)).catch(() => {}), 2000)
-    return () => clearInterval(timer)
-  })
-
-  async function connect() {
-    connecting = true
+    if (action.kind === 'signIn') return void startSignIn(provider, provider, WHERE, () => void check()).catch((e) => toast(String(e)))
+    busy = item.id
     try {
-      await robloxMcpInstall()
+      if (action.kind === 'connect') await robloxMcpInstall()
+      else await installPlugin()
       await check()
     } catch (e) {
       toast(String(e))
     } finally {
-      connecting = false
+      busy = null
     }
   }
 
-  const link = (url: string) => void openUrl(url).catch((e) => toast(String(e)))
+  function label(item: SetupItem): string {
+    const action = item.action!
+    if (action.kind === 'link') return action.label
+    if (busy === item.id) return action.kind === 'connect' ? 'Connecting…' : 'Installing…'
+    return { install: 'Install', signIn: 'Sign in', connect: 'Connect', plugin: 'Install plugin' }[action.kind]
+  }
+
+  const running = (item: SetupItem) => agentTask.current?.where === WHERE && agentTask.current.provider === item.id
+
+  function hide() {
+    hidden = true
+    localStorage.setItem(HIDDEN, '1')
+  }
 
   onMount(() => {
     void check()
@@ -77,41 +88,37 @@
   })
 </script>
 
-{#if needsSetup(items)}
+{#if shown}
   <section aria-labelledby="setup-title">
-    <h2 id="setup-title">Get set up</h2>
+    <div class="head">
+      <h2 id="setup-title">{needed ? 'Get set up' : 'Optional setup'}</h2>
+      {#if !needed}<Button variant="ghost" onclick={hide}>Hide</Button>{/if}
+    </div>
     <ul>
       {#each items as item (item.id)}
         <li class="item">
           <span class="dot" class:good={item.done} class:needed={item.needed}></span>
           <span class="name">{item.name}</span>
           <span class="text">{item.text}</span>
-          {#if item.connect}
-            <Button variant="primary" disabled={connecting} onclick={() => void connect()}>{connecting ? 'Connecting…' : 'Connect'}</Button>
-          {:else if item.signIn}
-            <Button variant="primary" disabled={signing?.provider === item.id} onclick={() => void signIn(item.id as Provider)}>Sign in</Button>
-          {:else if item.url && !item.done}
-            <Button variant="ghost" icon={ExternalLink} onclick={() => link(item.url!)}>Guide</Button>
+          {#if item.action}
+            <Button
+              variant={item.action.kind === 'link' ? 'ghost' : 'primary'}
+              icon={item.action.kind === 'link' ? ExternalLink : item.action.kind === 'install' || item.action.kind === 'plugin' ? Download : undefined}
+              disabled={busy === item.id || running(item)}
+              onclick={() => void run(item)}>{label(item)}</Button
+            >
           {/if}
         </li>
       {/each}
     </ul>
-    {#if signing}
-      <div class="signin">
-        <div class="bar">
-          <span class="name">Sign in to {PROVIDER_NAMES[signing.provider]}</span>
-          <span class="text">Finish in your browser. This closes once you're signed in</span>
-          <IconButton icon={X} label="Cancel sign-in" size={28} onclick={stopSigning} />
-        </div>
-        <div class="term"><TerminalView tab={signing.tab} visible /></div>
-      </div>
-    {/if}
+    <AgentTask where={WHERE} />
   </section>
 {/if}
 
 <style>
   section { width: 100%; padding: 8px; border-radius: var(--r-card); background: var(--surface); }
-  h2 { margin: 0; padding: 4px 8px 8px; font: 12px/16px var(--font-ui); color: var(--t3); }
+  .head { display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding: 0 0 4px 8px; }
+  h2 { margin: 0; font: 12px/16px var(--font-ui); color: var(--t3); }
   ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
   .item { min-height: 36px; display: grid; grid-template-columns: 6px 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 4px 8px; }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fill); }
@@ -119,7 +126,4 @@
   .dot.needed { background: var(--warn); }
   .name { font-weight: 500; white-space: nowrap; }
   .text { font-size: 12px; line-height: 16px; color: var(--t3); }
-  .signin { margin-top: 4px; display: flex; flex-direction: column; }
-  .bar { min-height: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 4px 4px 4px 26px; }
-  .term { height: 240px; display: flex; flex-direction: column; }
 </style>

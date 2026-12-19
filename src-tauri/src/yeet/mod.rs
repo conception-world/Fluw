@@ -1,6 +1,7 @@
 pub mod channel;
 pub mod create;
 pub mod daemon;
+pub mod plugin;
 pub mod registry;
 pub mod runtime;
 
@@ -166,6 +167,21 @@ pub async fn yeet_sync(window: WebviewWindow, yeets: State<'_, Arc<Yeets>>, from
 #[tauri::command]
 pub async fn yeet_pair(project: String) -> Result<(), String> {
     blocking(move || runtime::write_pairing(Path::new(&project))).await
+}
+
+#[tauri::command]
+pub async fn yeet_plugin_installed() -> Result<bool, String> {
+    blocking(|| Ok(plugin::installed(&plugin::folder()))).await
+}
+
+#[tauri::command]
+pub async fn yeet_plugin_install() -> Result<(), String> {
+    blocking(|| plugin::install(&plugin::folder(), crate::lsp::curl)).await
+}
+
+#[tauri::command]
+pub async fn yeet_has_project(project: String) -> Result<bool, String> {
+    blocking(move || Ok(plugin::has_project(Path::new(&project)))).await
 }
 
 #[tauri::command]

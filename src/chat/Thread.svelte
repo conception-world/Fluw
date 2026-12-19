@@ -2,6 +2,7 @@
   import { ChevronDown, ChevronRight, Network } from '@lucide/svelte'
   import Button from '../ui/Button.svelte'
   import Message from './Message.svelte'
+  import Welcome from './Welcome.svelte'
   import ToolRow from './ToolRow.svelte'
   import DiffCard from './DiffCard.svelte'
   import Activity from './Activity.svelte'
@@ -31,6 +32,7 @@
   const key = (row: Row, i: number) => (row.kind === 'tool' ? row.id : `${row.kind}-${i}`)
   const work = $derived(turns(list))
   const meta = $derived(currentMeta())
+  const agent = $derived(meta?.auto ? 'the agent' : meta?.operator === 'codex' ? 'Codex' : meta?.operator === 'free' ? 'the free model' : 'Claude')
   const left = $derived(meta ? planLeft(meta.lead, meta.status, c.todos) : 0)
 
   let hidden = $state<Record<string, boolean>>({})
@@ -84,6 +86,9 @@
 </script>
 
 <div class="thread" bind:this={root}>
+  {#if !c.items.length && !c.working && !c.live}
+    <div class="empty"><Welcome {agent} /></div>
+  {/if}
   {#each list as b, bi (b.kind === 'steps' ? `s${bi}` : key(b.row, bi))}
     {@const t = work.turn[bi]}
     {#if work.first[t] === bi}
@@ -145,6 +150,7 @@
   .head { align-self: flex-start; padding-right: 8px; }
   .head.open { margin-bottom: -12px; }
   .inner { margin-left: 22px; display: flex; flex-direction: column; gap: 2px; }
+  .empty { padding-top: 12vh; }
   .stopped { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t2); }
   .stopped > :global(svg) { color: var(--t3); }
   .stopped span { flex: 1; }

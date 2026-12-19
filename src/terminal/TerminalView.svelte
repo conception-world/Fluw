@@ -14,6 +14,8 @@
   import { onTermData, onTermExit, termClose, termOpen, termResize, termWrite } from './ipc'
   import { restartTerminal, type TermTab } from './terminals.svelte'
   import { settings } from '../settings/store.svelte'
+  import { openUrl } from '../chat/ipc'
+  import { findLinks } from './links'
 
   let { tab, visible }: { tab: TermTab; visible: boolean } = $props()
 
@@ -91,6 +93,21 @@
         }
         if (mod && !e.altKey && e.key.toLowerCase() === 'v') return false
         return !(mod && bound().some((s) => matches(e, s.keys)))
+      })
+      instance.registerLinkProvider({
+        provideLinks(y, callback) {
+          const buffer = instance.buffer.active
+          let first = y - 1
+          while (first > 0 && buffer.getLine(first)?.isWrapped) first--
+          let last = y - 1
+          while (buffer.getLine(last + 1)?.isWrapped) last++
+          const rows: string[] = []
+          for (let i = first; i <= last; i++) rows.push(buffer.getLine(i)?.translateToString(i === last) ?? '')
+          const links = findLinks(rows, instance.cols, first + 1)
+            .filter((link) => link.start.y <= y && link.end.y >= y)
+            .map((link) => ({ range: { start: link.start, end: link.end }, text: link.url, activate: () => void openUrl(link.url).catch((e) => toast(String(e))) }))
+          callback(links.length ? links : undefined)
+        },
       })
       instance.onData((d) => {
         if (!tab.exited) termWrite(tab.ptyId, d).catch(() => {})
