@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts and free models · Fluw</title>
+<meta name="description" content="Several accounts per provider, usage and cost at a glance, automatic switching at the limit, and free models through a built-in router.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html" aria-current="page">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Accounts and free models</h1>
+<p class="lede">Fluw shows how much of your plan you've used, moves to your next account when one hits its limit, and can carry on with free models when every account is out.</p>
+
+<h2 id="usage">Usage at a glance</h2>
+<figure class="shot"><img src="img/usage.png" alt="The usage panel from the top bar: 5-hour and weekly usage for the Claude Code and Codex accounts, and the cost today at API prices with a bar for each day of the week" width="1440" height="900" loading="lazy"></figure>
+<p>The bar at the top shows how much of the 5-hour limit you've used. Click it for each account's 5-hour and weekly usage, when they reset, and what today's work would cost at API prices, day by day.</p>
+
+<h2 id="accounts">Accounts</h2>
+<figure class="shot"><img src="img/settings-accounts.png" alt="Settings, Accounts: Claude Code and Codex with one account each, their usage bars, Sign in another account, Switch at 100% for 5h and week, and When every account is at its limit set to Wait for the next reset" width="1440" height="900" loading="lazy"></figure>
+<p><span class="ui">Settings</span> › <span class="ui">Accounts</span> lists your Claude Code and Codex accounts with their plan and usage, and updates or installs each CLI.</p>
+<ul>
+  <li><span class="ui">Sign in another account</span> adds one more account of the same provider. Fluw uses the first account until it hits a limit, then moves to the next. Drag to change the order.</li>
+  <li><span class="ui">Switch at</span> sets how full the 5-hour and the weekly limit get before Fluw moves on.</li>
+  <li><span class="ui">When every account is at its limit</span>: <span class="ui">Wait for the next reset</span>, or <span class="ui">Continue on free models</span>. Fluw goes back to the paid account as soon as one renews.</li>
+</ul>
+<p class="note">Your first Claude Code and Codex sign-ins stay in their usual folders. Each extra account gets its own folder inside Fluw's data folder. Check your provider's terms before you add several accounts.</p>
+
+<h2 id="free-models">Free models</h2>
+<figure class="shot"><img src="img/settings-free.png" alt="Settings, Free models: Add a service with Add key, Favorite models, Fluw’s own tasks turned on, and the router running" width="1440" height="900" loading="lazy"></figure>
+<p>Fluw ships the <a href="https://github.com/tashfeenahmed/freellmapi">FreeLLMAPI</a> router. Add a key from the free tier of each service you want in <span class="ui">Settings</span> › <span class="ui">Free models</span> › <span class="ui">Add key</span>:</p>
+<ul>
+  <li>NVIDIA</li>
+  <li>Google AI Studio</li>
+  <li>OpenRouter</li>
+  <li>Cloudflare Workers AI</li>
+  <li>Zhipu</li>
+  <li>Groq</li>
+  <li>Cohere (trial key)</li>
+</ul>
+<p>Keys are kept in the Windows Credential Manager, and requests go from your computer straight to each provider.</p>
+<ul>
+  <li>Pick <span class="ui">Free</span> as the operator of a chat. Its model menu has <span class="ui">Auto</span>, your favorites, and <span class="ui">All models…</span> to search the rest. <span class="ui">Add model</span> adds favorites.</li>
+  <li>If a model fails, the chat falls back to Auto.</li>
+  <li><span class="ui">Fluw's own tasks</span> runs Fluw's small jobs, like chat titles, commit messages, summaries and error explanations, on free models.</li>
+  <li><span class="ui">Router</span> shows whether it's running and lets you <span class="ui">Restart</span> it.</li>
+</ul>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

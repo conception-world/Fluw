@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluw: an IDE for Roblox games, driven by Claude Code and Codex</title>
+<meta name="description" content="Fluw is a desktop IDE for making Roblox games with AI agents. Chat with Claude Code or Codex, review every change, and keep the agents connected to your place in Roblox Studio.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html" aria-current="page">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>An IDE for Roblox games, driven by Claude Code and Codex</h1>
+<p class="lede">Fluw is a desktop app for making Roblox games with AI agents. You chat with Claude Code or Codex next to your code, review every change they make, and keep them connected to your place in Roblox Studio.</p>
+<div class="actions">
+  <a class="button primary" href="https://github.com/conception-world/Fluw/releases/latest">Download for Windows</a>
+  <a class="button" href="https://github.com/conception-world/Fluw">Source on GitHub</a>
+</div>
+<p class="note">Windows 10 and 11, x64. Free and open source under the MIT license.</p>
+
+<figure class="shot"><img src="img/chat.png" alt="A chat with Claude Code in Fluw: the agent's answer, the files it changed with a +/− counter, and the composer at the bottom" width="1440" height="900"></figure>
+
+<h2 id="areas">What's in Fluw</h2>
+<ul class="areas">
+  <li><a href="getting-started.html"><span>Getting started</span><span>Install Fluw, sign in to Claude Code or Codex, and connect Roblox Studio.</span></a></li>
+  <li><a href="chat-and-agents.html"><span>Chat and agents</span><span>Chats with Claude Code, Codex or free models; Auto picks one for you; a lead agent splits big jobs.</span></a></li>
+  <li><a href="review-and-undo.html"><span>Review and undo</span><span>See every file an agent changed, keep or discard each part, and go back to any message.</span></a></li>
+  <li><a href="roblox-studio.html"><span>Roblox Studio and Yeet</span><span>Agents work in your open place through the Studio MCP; Studio Output and Test in Studio inside Fluw.</span></a></li>
+  <li><a href="editor.html"><span>Editor</span><span>Files, tabs and splits, Luau checks through luau-lsp, search, terminals, Markdown and 3D previews.</span></a></li>
+  <li><a href="git.html"><span>Git</span><span>Commit, pull, push, branches, history, and publishing to GitHub.</span></a></li>
+  <li><a href="workspace.html"><span>Workspace</span><span>Notes, a kanban board and a canvas next to your code, which the agents can read and edit.</span></a></li>
+  <li><a href="accounts-and-free-models.html"><span>Accounts and free models</span><span>Several accounts per provider, usage at a glance, and free models when you run out.</span></a></li>
+  <li><a href="tonight.html"><span>Tonight</span><span>Queue work for the night and read what happened in the morning.</span></a></li>
+  <li><a href="settings.html"><span>Settings</span><span>Every option in one searchable place.</span></a></li>
+  <li><a href="shortcuts.html"><span>Shortcuts</span><span>Every keyboard shortcut, and how to change them.</span></a></li>
+</ul>
+
+<h2 id="what-you-need">What you need</h2>
+<ul>
+  <li><strong>Claude Code or Codex</strong>, signed in with your own account: Claude Code with your Claude account, Codex with your ChatGPT account. Fluw's home screen installs either one and signs you in.</li>
+  <li><strong>Roblox Studio</strong> with the Studio MCP turned on, so the agents can work in your place.</li>
+  <li><strong>Git</strong>, for the Git panel, cloning, and undoing agent changes.</li>
+</ul>
+<p>Optional: keys from free model providers, and the Yeet plugin to keep your scripts as files on disk. <a href="getting-started.html">Getting started</a> walks through each one.</p>
+
+<h2 id="your-data">Your data</h2>
+<p>Fluw starts the official Claude Code and Codex command-line tools with your own sign-in. It doesn't proxy your conversations or store them anywhere but your computer. Besides the agents and the providers you choose, Fluw only goes online to check GitHub for its own updates, to download luau-lsp and the Roblox type definitions, and to ask npm for the latest Codex version.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

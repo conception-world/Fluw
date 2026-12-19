@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Fluw</title>
+<meta name="description" content="Every Fluw setting in one searchable place: accounts, free models, Auto, night, appearance, editor, Git, apps, integrations, rules, shortcuts and updates.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html" aria-current="page">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Settings</h1>
+<p class="lede"><span class="ui">Settings</span> (<kbd>Ctrl</kbd><kbd>,</kbd>) is one page with every option, grouped in sections. <span class="ui">Search settings</span> finds an option by name, and changes save by themselves.</p>
+<figure class="shot"><img src="img/settings-auto.png" alt="Settings scrolled to Auto, Conversations and Night, with the section list on the left" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="accounts">Accounts</h2>
+<p>Claude Code and Codex accounts, usage, switching at the limit, and what to do when every account is out. See <a href="accounts-and-free-models.html#accounts">Accounts</a>.</p>
+
+<h2 id="free-models">Free models</h2>
+<p>Keys for free services, favorite models, <span class="ui">Fluw's own tasks</span>, and the router. See <a href="accounts-and-free-models.html#free-models">Free models</a>.</p>
+
+<h2 id="auto">Auto</h2>
+<p>The rules Auto uses to pick an agent, and <span class="ui">Open .fluw/auto.md</span> to write your own. See <a href="chat-and-agents.html#auto">Auto</a>.</p>
+
+<h2 id="conversations">Conversations</h2>
+<p><span class="ui">Warn after</span>: the size at which Fluw warns that a chat is getting long. 1.5M tokens by default.</p>
+
+<h2 id="night">Night</h2>
+<p><span class="ui">Start at</span>, <span class="ui">Stop at usage</span> and <span class="ui">Run for at most</span>. See <a href="tonight.html#settings">Tonight</a>.</p>
+
+<h2 id="appearance">Appearance</h2>
+<p><span class="ui">Interface size</span> scales the whole window. <span class="ui">Code size</span> sets the editor's font size.</p>
+
+<h2 id="editor-and-terminal">Editor and terminal</h2>
+<p><span class="ui">Tab size</span>, <span class="ui">Word wrap</span>, and the <span class="ui">Shell</span> for new terminals: Windows PowerShell, Command Prompt or Git Bash.</p>
+
+<h2 id="git">Git</h2>
+<p>Your name and e-mail for commits, and the GitHub CLI: whether it's installed and signed in, <span class="ui">Sign in</span>, and <span class="ui">Check again</span>.</p>
+
+<h2 id="apps">Apps</h2>
+<p><span class="ui">Studio MCP</span> with <span class="ui">Connect</span>, and Yeet: start it, <span class="ui">Set up</span> a project, or take it over from VS Code.</p>
+
+<h2 id="integrations">Integrations</h2>
+<figure class="shot"><img src="img/settings-integrations.png" alt="Settings, Integrations: fluw built in, Roblox Studio for Claude and Codex with Test and On, Blender with Connect; below, Rules with CLAUDE.md and AGENTS.md" width="1440" height="900" loading="lazy"></figure>
+<p>The MCP servers your agents can use, for Claude Code and Codex. Fluw's own <span class="ui">fluw</span> tools and <span class="ui">Roblox Studio</span> are built in. For each server: <span class="ui">Test</span>, turn it off in this project, and sign in when it needs it. <span class="ui">Add connection</span> adds a server and shows the change to the config files before saving. For Roblox Studio, <span class="ui">Install everywhere</span> registers it with every agent.</p>
+
+<h2 id="rules">Rules</h2>
+<p>What each agent reads before it starts: <code>CLAUDE.md</code> for Claude Code and free models, <code>AGENTS.md</code> for Codex. Click one to open it, or <span class="ui">Create</span> it. <span class="ui">Keep AGENTS.md in step with CLAUDE.md</span> copies the Claude rules to Codex every time you save.</p>
+
+<h2 id="shortcuts">Shortcuts</h2>
+<p>Every shortcut, and how to change it. See <a href="shortcuts.html">Shortcuts</a>.</p>
+
+<h2 id="updates">Updates</h2>
+<p><span class="ui">Check now</span>, <span class="ui">Install and restart</span>, and a link to the releases.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

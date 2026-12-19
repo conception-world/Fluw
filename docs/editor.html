@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · Fluw</title>
+<meta name="description" content="Files, tabs and splits, Luau checks through luau-lsp, Edit with AI, search, the command palette, terminals, and Markdown and 3D previews.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html" aria-current="page">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Editor</h1>
+<p class="lede">A code editor built on Monaco, the editor inside VS Code, with Luau support from luau-lsp and the Roblox type definitions.</p>
+<figure class="shot"><img src="img/editor.png" alt="The Files view with the project tree, Checkpoints.server.luau open in the editor with Luau colors, and the chat on the right" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="files">Files</h2>
+<ul>
+  <li>The <span class="ui">Files</span> view shows the project tree and follows your <code>.gitignore</code>. It updates when files change on disk.</li>
+  <li><span class="ui">New file</span> and <span class="ui">New folder</span> are at the top. Drag to move.</li>
+  <li>Right-click a file for <span class="ui">Open</span>, <span class="ui">Ask the AI</span>, <span class="ui">Rename</span>, <span class="ui">Copy path</span>, <span class="ui">Copy relative path</span>, <span class="ui">Reveal in File Explorer</span> and <span class="ui">Move to trash</span>.</li>
+</ul>
+
+<h2 id="tabs-and-splits">Tabs and splits</h2>
+<ul>
+  <li><span class="ui">Split right</span> (<kbd>Ctrl</kbd><kbd>\</kbd>) puts a second editor next to the first.</li>
+  <li><span class="ui">Close editor</span> (<kbd>Ctrl</kbd><kbd>W</kbd>), <span class="ui">Close others</span> and <span class="ui">Close all</span>.</li>
+  <li><span class="ui">Save</span> (<kbd>Ctrl</kbd><kbd>S</kbd>) and <span class="ui">Save all</span> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>S</kbd>). Fluw doesn't save by itself, and asks before closing a file you haven't saved.</li>
+  <li>If a file changes on disk while you're editing it, a bar offers <span class="ui">Reload</span> or <span class="ui">Keep mine</span>.</li>
+</ul>
+
+<h2 id="luau">Luau</h2>
+<p>Fluw downloads luau-lsp and the Roblox type definitions the first time you open a Luau file. You get errors and warnings as you type, completion, hover, and go to definition. <span class="ui">Restart Luau language server</span> is <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd>.</p>
+
+<h2 id="edit-with-ai">Edit with AI</h2>
+<p><span class="ui">Edit with AI</span> (<kbd>Ctrl</kbd><kbd>I</kbd>) asks an agent to change the code right where it is. You accept or reject the result in the editor. <span class="ui">Ask the AI</span> (<kbd>Ctrl</kbd><kbd>L</kbd>) sends the selection to the open chat instead.</p>
+
+<h2 id="search">Search</h2>
+<figure class="shot"><img src="img/search.png" alt="The Search view with the word Format typed, 12 results in 3 files, grouped by file with the matches highlighted" width="1440" height="900" loading="lazy"></figure>
+<p>The <span class="ui">Search</span> view finds text across the project, with a regular expression switch, <span class="ui">Aa</span> for case, and <span class="ui">Files to include</span> to narrow it to a folder.</p>
+
+<h2 id="palette">Command palette</h2>
+<figure class="shot"><img src="img/palette.png" alt="The command palette open with a list of commands" width="1440" height="900" loading="lazy"></figure>
+<ul>
+  <li><span class="ui">Go to file</span> (<kbd>Ctrl</kbd><kbd>P</kbd>).</li>
+  <li><span class="ui">Show all commands</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>), with each command's shortcut.</li>
+  <li><span class="ui">Go to note</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd>) for <a href="workspace.html">Workspace</a> notes.</li>
+</ul>
+
+<h2 id="terminal">Terminal</h2>
+<figure class="shot"><img src="img/terminal.png" alt="Two terminal tabs in the bottom panel, one showing git log for the project" width="1440" height="900" loading="lazy"></figure>
+<p><span class="ui">New terminal</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>`</kbd>) opens a terminal in the project folder, each in its own tab in the bottom panel. Links in the output are clickable. Choose the shell (Windows PowerShell, Command Prompt or Git Bash) in <span class="ui">Settings</span> › <span class="ui">Editor and terminal</span>.</p>
+
+<h2 id="previews">Markdown and 3D previews</h2>
+<figure class="shot"><img src="img/preview.png" alt="README.md open next to its preview, with the heading SkyObby and a formatted list" width="1440" height="900" loading="lazy"></figure>
+<p><span class="ui">Open preview</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>V</kbd>) shows a Markdown file formatted, next to its source. Opening a <code>.glb</code>, <code>.fbx</code> or <code>.obj</code> file shows the model in 3D, textured, untextured or as a wireframe, with its face count and height in studs.</p>
+
+<h2 id="layout">Layout</h2>
+<p>The sidebar, the editor, the chat and the bottom panel can all be resized, and Fluw remembers the layout of each project. <span class="ui">Toggle sidebar</span> (<kbd>Ctrl</kbd><kbd>B</kbd>), <span class="ui">Toggle panel</span> (<kbd>Ctrl</kbd><kbd>J</kbd>) and <span class="ui">Toggle chat</span> (<kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>B</kbd>) hide and show them. On a narrow window the sidebar opens over the rest.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

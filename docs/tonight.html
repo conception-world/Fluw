@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonight · Fluw</title>
+<meta name="description" content="Queue messages for the night, set when the night starts and stops, and read what happened in the morning.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html" aria-current="page">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Tonight</h1>
+<p class="lede">Queue work for the night. Fluw sends the queued messages one after another while you're away, stops at the usage ceiling you set, and leaves a report for the morning.</p>
+
+<h2 id="queue">Queue a message</h2>
+<figure class="shot"><img src="img/chat-queue.png" alt="A message typed in a new chat with the moon button on, so the send button reads Queue for tonight" width="1440" height="900" loading="lazy"></figure>
+<p>Turn on the moon button in the message box and the send button becomes <span class="ui">Queue for tonight</span>. The chat shows the message as "Queued for tonight" with <span class="ui">Send now</span> and <span class="ui">Remove</span>.</p>
+
+<h2 id="tonight-view">The Tonight view</h2>
+<figure class="shot"><img src="img/tonight.png" alt="The Tonight view: it starts at 23:00 and stops at 80% usage or after 8 hours, with one queued message" width="1440" height="900" loading="lazy"></figure>
+<p>The <span class="ui">Tonight</span> view lists what's queued and when the night starts and stops. Fluw has to stay open for the night to run.</p>
+
+<h2 id="settings">When it runs</h2>
+<p><span class="ui">Settings</span> › <span class="ui">Night</span>:</p>
+<ul>
+  <li><span class="ui">Start at</span>: when the queued messages start, 23:00 by default.</li>
+  <li><span class="ui">Stop at usage</span>: no new message starts once the account in use passes this much of its 5-hour or weekly limit, 80% by default.</li>
+  <li><span class="ui">Run for at most</span>: whatever is still queued after this waits for the next night, 8 hours by default.</li>
+</ul>
+
+<h2 id="morning">In the morning</h2>
+<p>The top of the <span class="ui">Chats</span> list has <span class="ui">Last night</span>, with each queued chat and how it ended: done, an error, stopped at the usage ceiling, out of night time, or waiting for you since a given time. <span class="ui">Waiting for you</span> and <span class="ui">Ready to review</span> collect the chats that need you. Right-click for <span class="ui">Clear night report</span>.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

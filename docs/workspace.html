@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace · Fluw</title>
+<meta name="description" content="Notes, a kanban board, a canvas and an Obsidian vault next to your code, which the agents can read and edit.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html" aria-current="page">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Workspace</h1>
+<p class="lede">The <span class="ui">Workspace</span> view keeps your planning next to the code: notes, a kanban board, a canvas and an Obsidian vault. They're plain files in a <code>Workspace</code> folder in your project, and the agents can read and edit them.</p>
+
+<h2 id="tools">Tools</h2>
+<p>Each tool is separate and only appears if you add it with <span class="ui">Add tool</span>:</p>
+<ul>
+  <li><span class="ui">Notes</span>: Markdown notes.</li>
+  <li><span class="ui">Kanban</span>: boards in the Obsidian Kanban format.</li>
+  <li><span class="ui">Canvas</span>: boards in the JSON Canvas format, the same as Obsidian's.</li>
+  <li><span class="ui">Vault</span>: an Obsidian vault inside the project.</li>
+</ul>
+<p><span class="ui">Search workspace</span> looks through all of them, and <span class="ui">Go to note</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd>) jumps to a note.</p>
+
+<h2 id="notes">Notes</h2>
+<figure class="shot"><img src="img/note.png" alt="The note Level ideas open in the visual editor, with a list, a link to Roadmap and a Rewards table" width="1440" height="900" loading="lazy"></figure>
+<p>Notes open in a visual editor. Type <kbd>/</kbd> for headings, lists, tables and other blocks. Links between notes use <code>[[Note name]]</code>, and the side panel shows the outline and the notes that link here.</p>
+
+<h2 id="kanban">Kanban</h2>
+<figure class="shot"><img src="img/kanban.png" alt="The Roadmap board with To do, Doing and Done columns and cards, one card linked to the note Level ideas" width="1440" height="900" loading="lazy"></figure>
+<p>Drag cards between columns, add cards and columns, and undo. A card can link to a note and to a chat. Right-click a card for <span class="ui">Start chat</span>, which opens a chat about it, or <span class="ui">Send to chat</span>.</p>
+
+<h2 id="canvas">Canvas</h2>
+<figure class="shot"><img src="img/canvas.png" alt="The Level flow canvas: four boxes connected by arrows, from Spawn island through Waterfall and Wind bridge to Summit, with the tool bar at the bottom" width="1440" height="900" loading="lazy"></figure>
+<p>The tool bar adds <span class="ui">Text</span>, <span class="ui">Post-it</span>, <span class="ui">Image</span>, <span class="ui">Note</span> and <span class="ui">Kanban card</span> nodes, draws a <span class="ui">Connection</span> between two nodes, and puts nodes in a <span class="ui">Group</span>. Paste images, links or text straight onto the canvas.</p>
+
+<h2 id="agents">What the agents can do here</h2>
+<p>Every agent gets Fluw's built-in tools, listed in <span class="ui">Settings</span> › <span class="ui">Integrations</span> as <span class="ui">fluw</span>. With them an agent can list the workspace, read and write notes, read a board and add, move or update cards, and read a canvas and add nodes. It can also show you images and 3D models as cards in the chat.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

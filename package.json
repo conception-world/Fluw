@@ -5,7 +5,7 @@
   "description": "An IDE for Roblox games, driven by Claude Code and Codex",
   "license": "MIT",
   "author": "Fluw contributors",
-  "homepage": "https://github.com/conception-world/Fluw",
+  "homepage": "https://conception-world.github.io/Fluw/",
   "repository": {
     "type": "git",
     "url": "https://github.com/conception-world/Fluw.git"

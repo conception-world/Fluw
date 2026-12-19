@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox Studio and Yeet · Fluw</title>
+<meta name="description" content="Agents work in your open place through the Studio MCP. Link a place, read Studio Output, test in Studio, and sync scripts as files with Yeet.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html" aria-current="page">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Roblox Studio and Yeet</h1>
+<p class="lede">Through Roblox's Studio MCP, the agents can read and change the place you have open in Studio. Fluw keeps them on the right place and brings Studio's output into the IDE.</p>
+<figure class="shot"><img src="img/studio.png" alt="The Studio button menu at the top left: Link a place…, then Yeet actions: Set up Yeet…, Start Yeet, Sync from Studio, Sync from IDE, Pair Studio, Create project…, Show log" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="studio-mcp">Studio MCP</h2>
+<p>Turn on the MCP server in Studio (<span class="ui">Assistant</span> › <span class="ui">…</span> › <span class="ui">Manage MCP Servers</span> › <span class="ui">Enable Studio as MCP server</span>), then press <span class="ui">Connect</span> on Fluw's home screen. Fluw registers it with Claude Code and Codex. <span class="ui">Settings</span> › <span class="ui">Integrations</span> lists it as <span class="ui">Roblox Studio</span>, with <span class="ui">Test</span>.</p>
+
+<h2 id="link-a-place">Link a place</h2>
+<p>The Studio button at the top left shows whether Studio is open. <span class="ui">Link a place…</span> lists the published places open in Studio; pick the one this project belongs to. <span class="ui">Unlink place</span> removes the link.</p>
+
+<h2 id="place-lock">Place lock</h2>
+<p>Agents only change the linked place. If another place is open in Studio, they can't touch it. To let one chat work on any open place, use <span class="ui">Unlock Studio</span> in its message box and confirm.</p>
+
+<h2 id="studio-output">Studio Output</h2>
+<p><span class="ui">View: Studio Output</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd>) opens Studio's output in the bottom panel. Repeated lines are grouped with a count. Right-click an error for <span class="ui">Ask for a fix</span> (<kbd>Ctrl</kbd><kbd>L</kbd>), <span class="ui">Open</span> at the file and line it points to, or <span class="ui">Copy error</span>.</p>
+
+<h2 id="test-in-studio">Test in Studio</h2>
+<p>From the review, <span class="ui">Test in Studio</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd>) presses Play and brings the errors back to the chat. See <a href="review-and-undo.html#test-in-studio">Test in Studio</a>.</p>
+
+<h2 id="yeet">Yeet</h2>
+<p>Yeet is an optional plugin that keeps the scripts in your place and the files on disk in sync, so you can edit scripts as files, search them, and keep them in Git. Fluw works without it.</p>
+<figure class="shot"><img src="img/yeet-guide.png" alt="The Set up Yeet guide with four steps: Install the Yeet plugin in Studio (done), Give this folder a Yeet project (done), Turn on Yeet in Fluw with a Start Yeet button, and Connect from Studio" width="1440" height="900" loading="lazy"></figure>
+<p><span class="ui">Set up Yeet…</span> in the Studio menu walks you through four steps:</p>
+<ol>
+  <li><span class="ui">Install the Yeet plugin in Studio</span>: Fluw copies the plugin into Studio's plugins folder.</li>
+  <li><span class="ui">Give this folder a Yeet project</span>: creates <code>default.project.json</code>.</li>
+  <li><span class="ui">Turn on Yeet in Fluw</span>: <span class="ui">Start Yeet</span>.</li>
+  <li><span class="ui">Connect from Studio</span>: in Studio, open the <span class="ui">Plugins</span> tab and click Yeet. Under <span class="ui">Project</span>, pick this folder and press <span class="ui">Connect</span>.</li>
+</ol>
+<p>After that, the Studio menu has <span class="ui">Start Yeet</span> and <span class="ui">Stop</span>, <span class="ui">Sync from Studio</span>, <span class="ui">Sync from IDE</span>, <span class="ui">Pair Studio</span>, <span class="ui">Create project…</span> and <span class="ui">Show log</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Y</kbd>). If VS Code is already running Yeet for the folder, <span class="ui">Take over</span> moves it to Fluw.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

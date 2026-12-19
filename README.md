@@ -12,7 +12,8 @@ Claude Code or Codex, and Fluw keeps the agents connected to your place in Roblo
 - **Planning:** a lead agent, an inbox, a night queue that works while you're away, notes, a
   kanban board and a canvas.
 
-Fluw runs on Windows 10 and 11 (x64).
+Fluw runs on Windows 10 and 11 (x64). Every feature is explained on the site:
+https://conception-world.github.io/Fluw/
 
 ## What you need
 

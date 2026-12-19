@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review and undo · Fluw</title>
+<meta name="description" content="See every file an agent changed, keep or discard each part, run your checks, test in Studio, and go back to any message.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html" aria-current="page">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Review and undo</h1>
+<p class="lede">Every change an agent makes stays visible until you decide. You can keep it, discard it file by file or part by part, or go back to the moment before any message.</p>
+<figure class="shot"><img src="img/review.png" alt="The review screen: Changes since Start of chat, the changed file Format.luau with +5 −0, its diff with a Discard button, and Test in Studio, Discard all and Commit at the top" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="review-changes">Review changes</h2>
+<p>Open it from the chat's <span class="ui">⋯</span> › <span class="ui">Review changes</span>.</p>
+<ul>
+  <li>The left list has every file that changed, with <code>+N −N</code>.</li>
+  <li><span class="ui">Changes since</span> chooses where to compare from, like <span class="ui">Start of chat</span>.</li>
+  <li>Each part of a diff has its own <span class="ui">Discard</span>. <span class="ui">Discard file</span> drops a whole file and <span class="ui">Discard all</span> drops everything, after you confirm.</li>
+  <li>If another chat touched the same files, the list says "Also changed by" and names it.</li>
+</ul>
+<p>Reviewing needs Git. If the folder isn't a Git repository yet, the review offers to create one.</p>
+
+<h2 id="commit">Commit and checks</h2>
+<p><span class="ui">Commit</span> writes what you kept as a Git commit. Before it does, Fluw runs your checks and shows each result. Without a config, Fluw runs Selene and StyLua when their config files are committed. To choose your own, commit a <code>.fluw/project.toml</code>:</p>
+<pre><code>[[check]]
+name = "Tests"
+run = "lune run tests"</code></pre>
+
+<h2 id="test-in-studio">Test in Studio</h2>
+<p><span class="ui">Test in Studio</span> (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd>) presses Play in Studio and reads the errors from the run. They come back as a <span class="ui">Test result</span> card, where <span class="ui">Send to agent</span> hands them to the chat to fix. <span class="ui">Stop test</span> ends the run. It needs Studio open with the project's place linked.</p>
+
+<h2 id="restore">Restore to here</h2>
+<p>Fluw saves a restore point before each of your messages. <span class="ui">Restore to here</span> on a message puts your files back the way they were at that point.</p>
+<p class="note">Changes an agent makes inside Studio through the Studio MCP aren't files, so Fluw can't undo them. The chat says so when an agent changed Studio.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

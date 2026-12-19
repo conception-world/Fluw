@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Fluw</title>
+<meta name="description" content="Install Fluw, sign in to Claude Code or Codex, connect Roblox Studio and open your first project.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html" aria-current="page">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Getting started</h1>
+<p class="lede">Fluw runs on Windows 10 and 11 (x64). You need one agent, Claude Code or Codex, signed in with your own account. Roblox Studio and Git make the rest work.</p>
+
+<h2 id="install">Install</h2>
+<ol>
+  <li>Download <code>Fluw_&lt;version&gt;_x64-setup.exe</code> from the <a href="https://github.com/conception-world/Fluw/releases/latest">latest release</a>.</li>
+  <li>Run it. The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Choose <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</li>
+</ol>
+
+<h2 id="get-set-up">Get set up</h2>
+<p>Until the required items are done, the home screen shows a short checklist. Each row has the button that fixes it.</p>
+<figure class="shot half"><img src="img/home.png" alt="Fluw's home screen on a new computer: Open folder, Clone repository, and the Get set up checklist with Claude Code, Codex, Git, Roblox Studio MCP and the Yeet plugin" width="960" height="640" loading="lazy"></figure>
+<ul>
+  <li><span class="ui">Claude Code</span>: <span class="ui">Install</span>, then <span class="ui">Sign in</span> with your Claude account.</li>
+  <li><span class="ui">Codex</span>: <span class="ui">Install</span>, then <span class="ui">Sign in</span> with your ChatGPT account.</li>
+  <li><span class="ui">Git</span>: needed for the Git panel, for cloning, and for reviewing what an agent changed. <span class="ui">Guide</span> opens the download page.</li>
+  <li><span class="ui">Roblox Studio MCP</span>: <span class="ui">Connect</span> lets the agents work inside Studio.</li>
+  <li><span class="ui">Yeet plugin</span>: optional. <span class="ui">Install plugin</span> puts it in Studio.</li>
+</ul>
+<p>One agent is enough. Once you have Claude Code or Codex, the other one turns optional. When nothing required is left, the list becomes <span class="ui">Optional setup</span> and you can <span class="ui">Hide</span> it.</p>
+
+<h2 id="sign-in">Sign in to Claude Code or Codex</h2>
+<p><span class="ui">Install</span> and <span class="ui">Sign in</span> open a panel with a terminal that runs the official CLI's own installer or login. Click the link it prints, sign in in your browser, and the panel closes by itself as soon as the sign-in arrives. <span class="ui">Cancel</span> stops it. Installing needs Node.js; if it's missing, the row links to it.</p>
+<p>Fluw starts the official CLIs with your account. It doesn't proxy your conversations or store them anywhere but your computer. To add more accounts, see <a href="accounts-and-free-models.html#accounts">Accounts</a>.</p>
+
+<h2 id="connect-studio">Connect Roblox Studio</h2>
+<ol>
+  <li>In Roblox Studio, open <span class="ui">Assistant</span>, choose <span class="ui">…</span> › <span class="ui">Manage MCP Servers</span> and turn on <span class="ui">Enable Studio as MCP server</span>.</li>
+  <li>In Fluw, press <span class="ui">Connect</span> next to <span class="ui">Roblox Studio MCP</span> on the home screen. It's also in <span class="ui">Settings</span> › <span class="ui">Apps</span> › <span class="ui">Studio MCP</span>.</li>
+</ol>
+<p>Fluw registers Studio with every agent you have. Then, in a project, link the place you're working on: see <a href="roblox-studio.html#link-a-place">Link a place</a>.</p>
+
+<h2 id="open-a-project">Open a project</h2>
+<ul>
+  <li><span class="ui">Open folder</span> (<kbd>Ctrl</kbd><kbd>O</kbd>) opens any folder as a project.</li>
+  <li><span class="ui">Clone repository</span> clones a Git repository and opens it.</li>
+  <li><span class="ui">Recent</span> lists the projects you opened last. <kbd>Ctrl</kbd><kbd>1</kbd> to <kbd>Ctrl</kbd><kbd>9</kbd> open them from the home screen.</li>
+</ul>
+<p>Each project opens in its own window. Opening one that's already open brings its window to the front. If Fluw can't write to the folder, it opens it anyway and says "This folder is read-only. Edits can't be saved."</p>
+
+<h2 id="yeet">Yeet, if you want scripts as files</h2>
+<p>The Yeet plugin keeps the scripts in your place and the files on disk in sync, so you can edit scripts as files and keep them in Git. Fluw works without it. To set it up, see <a href="roblox-studio.html#yeet">Yeet</a>.</p>
+
+<h2 id="updates">Updates</h2>
+<p>Fluw checks GitHub for a new version every time it opens and asks before installing it. Updates are signed, and Fluw refuses one whose signature doesn't match. <span class="ui">Settings</span> › <span class="ui">Updates</span> has <span class="ui">Check now</span> and <span class="ui">Install and restart</span>. Builds you make from source don't update themselves.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

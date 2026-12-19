@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat and agents · Fluw</title>
+<meta name="description" content="Chats with Claude Code, Codex or free models in your project, with Auto, modes, roles, a lead agent and more.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html" aria-current="page">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Chat and agents</h1>
+<p class="lede">A chat runs Claude Code, Codex or a free model in your project folder. You see each step as it happens, and every file it changes shows up as a diff you can review and undo.</p>
+<figure class="shot"><img src="img/chat.png" alt="A finished chat: the request, one collapsed step, an Edited card for src/shared/Format.luau with red and green lines and +7 −2, and the agent’s summary" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="chats">Chats</h2>
+<ul>
+  <li><span class="ui">New chat</span> (<kbd>Ctrl</kbd><kbd>N</kbd>) or the <span class="ui">+</span> in <span class="ui">Chats</span> starts one.</li>
+  <li>The list is grouped by day. Each chat shows a status dot and a <code>+N −N</code> counter of the lines its agent changed.</li>
+  <li>Right-click a chat to <span class="ui">Rename</span> or <span class="ui">Delete</span> it.</li>
+  <li>The top of the list collects what needs you: <span class="ui">Waiting for you</span>, <span class="ui">Ready to review</span> and, after a night run, <span class="ui">Last night</span>. See <a href="tonight.html">Tonight</a>.</li>
+</ul>
+
+<h2 id="writing">Writing a message</h2>
+<ul>
+  <li><kbd>Enter</kbd> sends, <kbd>Shift</kbd><kbd>Enter</kbd> starts a new line.</li>
+  <li>While the agent works, the send button turns into <span class="ui">Stop</span>. Anything you send meanwhile waits in a queue, and you can remove it.</li>
+  <li><kbd>/</kbd> lists the CLI's commands and skills. <kbd>@</kbd> mentions a file or a <a href="#roles">role</a>.</li>
+  <li>Attach files with the clip, by pasting, or by dragging them in.</li>
+</ul>
+
+<h2 id="operator">Operator: who answers</h2>
+<figure class="shot"><img src="img/chat-operator.png" alt="The Operator menu above the message box: Auto, Claude Code (checked), Codex, and Free with the note Free models through the built-in router" width="1440" height="900" loading="lazy"></figure>
+<p>The robot button picks the operator for this chat:</p>
+<ul>
+  <li><span class="ui">Claude Code</span> and <span class="ui">Codex</span> run the official CLIs with your account.</li>
+  <li><span class="ui">Free</span> runs free models through the router built into Fluw. See <a href="accounts-and-free-models.html#free-models">Free models</a>.</li>
+  <li><span class="ui">Auto</span> picks the agent, model and effort for each message. See <a href="#auto">Auto</a>.</li>
+</ul>
+
+<h2 id="model-and-effort">Model and effort</h2>
+<figure class="shot"><img src="img/chat-model.png" alt="The Model menu for Claude Code, listing Default and each Claude model" width="1440" height="900" loading="lazy"></figure>
+<p>The next buttons choose the <span class="ui">Model</span> and the <span class="ui">Effort</span> (how long the agent thinks). You can change both in the middle of a chat. The chat header shows the model, how full the context is, and the cost.</p>
+
+<h2 id="auto">Auto</h2>
+<p>With <span class="ui">Auto</span>, Fluw reads your message and picks the agent, model and effort by plain rules, without asking an AI. The first rule with a word that appears in your message wins. Each rule lists options in order, and the first one whose CLI is installed is used. An attached image counts as the word "image".</p>
+<table>
+  <thead><tr><th>Rule</th><th>Words</th><th>Uses</th></tr></thead>
+  <tbody>
+    <tr><td>Simple</td><td>rename, translate, typo, comment, format</td><td>free, or Claude Haiku</td></tr>
+    <tr><td>Bug</td><td>error, bug, fix, broken, crash, doesn't work, stack</td><td>Claude Opus high, or Codex high</td></tr>
+    <tr><td>UI</td><td>ui, layout, tween, animation, gui</td><td>Codex medium, or Claude Sonnet medium</td></tr>
+    <tr><td>Refactor</td><td>refactor, extract, clean up, reorganize</td><td>Codex high, or Claude Opus high</td></tr>
+    <tr><td>Image</td><td>image, screenshot, print</td><td>Claude Sonnet</td></tr>
+    <tr><td>Question</td><td>explain, what is, what does, where is, how does, why</td><td>Claude Haiku, or Codex low</td></tr>
+    <tr><td>Default</td><td>anything else</td><td>Claude Sonnet medium, or Codex medium</td></tr>
+  </tbody>
+</table>
+<p>To write your own rules, open <span class="ui">Settings</span> › <span class="ui">Auto</span> and press <span class="ui">Open .fluw/auto.md</span>. Fluw creates the file with the rules above for you to edit.</p>
+
+<h2 id="mode">Mode</h2>
+<figure class="shot"><img src="img/chat-mode.png" alt="The Mode menu: Manual, Edit automatically (checked), Plan and Auto" width="1440" height="900" loading="lazy"></figure>
+<ul>
+  <li><span class="ui">Manual</span>: the agent asks before each file change and each command.</li>
+  <li><span class="ui">Edit automatically</span>: the agent edits files without asking, and still asks before running commands.</li>
+  <li><span class="ui">Plan</span>: the agent reads and writes a plan. Nothing changes until you approve it.</li>
+  <li><span class="ui">Auto</span>: the agent decides which steps need your OK.</li>
+</ul>
+
+<h2 id="permissions">When the agent asks</h2>
+<figure class="shot"><img src="img/chat-permission.png" alt="A Run a command? card in the chat showing the command, with Allow (Enter) and Deny (Esc)" width="1440" height="900" loading="lazy"></figure>
+<p>Requests appear as a card in the chat. <span class="ui">Allow</span> (<kbd>Enter</kbd>) lets it go ahead. <span class="ui">Deny</span> (<kbd>Esc</kbd>) asks for a reason first, which is sent to the agent so it can try another way. Questions with options and plans to approve come up the same way.</p>
+
+<h2 id="reading">Reading the answer</h2>
+<ul>
+  <li>Answers are formatted text. Code blocks have <span class="ui">Copy</span>, and file links open the file in the editor.</li>
+  <li>The agent's thinking sits in a collapsed <span class="ui">Thinking</span> block.</li>
+  <li>Tool steps are grouped into one line (<span class="ui">N steps</span>) that you can open.</li>
+  <li>Each file the agent creates or edits gets a card with the diff, <code>+N −N</code>, and <span class="ui">Open</span>.</li>
+  <li>To-do lists, subagents, and the images or 3D models an agent shows you appear as cards too.</li>
+  <li>On your own messages: <span class="ui">Copy</span>, <span class="ui">Edit</span>, <span class="ui">Resend</span> and <span class="ui">Restore to here</span>. See <a href="review-and-undo.html#restore">Restore to here</a>.</li>
+</ul>
+
+<h2 id="roles">Roles</h2>
+<p>A role is a Markdown file in <code>.claude/agents</code> or <code>.fluw/agents</code> in your project, with instructions for a kind of job. Type <kbd>@</kbd> and its name in a message to use it.</p>
+
+<h2 id="lead">Lead</h2>
+<p>The <span class="ui">Lead</span> button ("plan, then split the work across subagents") turns the chat into a lead agent. It plans the job, hands the parts to subagents, and checks each result before it's done. The composer shows how many agents and tasks are running. Lead isn't available with Codex.</p>
+
+<h2 id="ultracode">Ultracode</h2>
+<p><span class="ui">Ultracode</span> is for Claude Code chats. It turns on Claude Code's ultracode mode for big jobs, which runs the work across many agents and uses much more of your plan.</p>
+
+<h2 id="unlock-studio">Unlock Studio</h2>
+<p>Agents only change the place you linked to the project. The lock button, <span class="ui">Unlock Studio</span>, lets the agent in this chat change any place open in Studio, including another game's, after you confirm. See <a href="roblox-studio.html#place-lock">Place lock</a>.</p>
+
+<h2 id="ask-the-ai">Ask the AI from anywhere</h2>
+<p><span class="ui">Ask the AI</span> (<kbd>Ctrl</kbd><kbd>L</kbd>) sends the selected code, a file, or terminal text into the open chat's message box. It's in the editor, tab and file menus too. For a change right in the code, use <a href="editor.html#edit-with-ai">Edit with AI</a>.</p>
+
+<h2 id="chat-menu">Chat menu</h2>
+<p>The <span class="ui">⋯</span> in the chat header has <span class="ui">Rename</span>, <span class="ui">Remote control</span>, <span class="ui">Review changes</span> and <span class="ui">Delete</span>. <span class="ui">Remote control</span> shows a link to follow and continue the chat from your phone or another browser.</p>
+
+<h2 id="long-chats">Long chats</h2>
+<p>Long conversations get worse answers. Fluw warns once when a chat passes 1.5M tokens, and you can change that in <span class="ui">Settings</span> › <span class="ui">Conversations</span> › <span class="ui">Warn after</span>.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

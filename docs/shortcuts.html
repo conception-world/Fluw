@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts · Fluw</title>
+<meta name="description" content="Every keyboard shortcut in Fluw, and how to change them.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html" aria-current="page">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Shortcuts</h1>
+<p class="lede">These are the default shortcuts. You can change any of them in <span class="ui">Settings</span> › <span class="ui">Shortcuts</span>.</p>
+
+<h2 id="list">Default shortcuts</h2>
+<table>
+  <thead><tr><th>Command</th><th>Keys</th></tr></thead>
+  <tbody>
+    <tr><td>Go to file</td><td><kbd>Ctrl</kbd><kbd>P</kbd></td></tr>
+    <tr><td>Show all commands</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></td></tr>
+    <tr><td>Go to note</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></td></tr>
+    <tr><td>Toggle sidebar</td><td><kbd>Ctrl</kbd><kbd>B</kbd></td></tr>
+    <tr><td>Toggle panel</td><td><kbd>Ctrl</kbd><kbd>J</kbd></td></tr>
+    <tr><td>Toggle chat</td><td><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>B</kbd></td></tr>
+    <tr><td>New terminal</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>`</kbd></td></tr>
+    <tr><td>Open folder</td><td><kbd>Ctrl</kbd><kbd>O</kbd></td></tr>
+    <tr><td>Save</td><td><kbd>Ctrl</kbd><kbd>S</kbd></td></tr>
+    <tr><td>Save all</td><td><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>S</kbd></td></tr>
+    <tr><td>Close editor</td><td><kbd>Ctrl</kbd><kbd>W</kbd></td></tr>
+    <tr><td>Split right</td><td><kbd>Ctrl</kbd><kbd>\</kbd></td></tr>
+    <tr><td>Open preview</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>V</kbd></td></tr>
+    <tr><td>Settings</td><td><kbd>Ctrl</kbd><kbd>,</kbd></td></tr>
+    <tr><td>New chat</td><td><kbd>Ctrl</kbd><kbd>N</kbd></td></tr>
+    <tr><td>Restart Luau language server</td><td><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></td></tr>
+    <tr><td>View: Yeet log</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Y</kbd></td></tr>
+    <tr><td>View: Studio Output</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></td></tr>
+    <tr><td>Studio Output: Ask for a fix</td><td><kbd>Ctrl</kbd><kbd>L</kbd></td></tr>
+    <tr><td>Test in Studio</td><td><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></td></tr>
+    <tr><td>Ask the AI</td><td><kbd>Ctrl</kbd><kbd>L</kbd></td></tr>
+    <tr><td>Edit with AI</td><td><kbd>Ctrl</kbd><kbd>I</kbd></td></tr>
+    <tr><td>Home: Open recent project 1 to 9</td><td><kbd>Ctrl</kbd><kbd>1–9</kbd></td></tr>
+  </tbody>
+</table>
+<p>In the message box, <kbd>Enter</kbd> sends and <kbd>Shift</kbd><kbd>Enter</kbd> starts a new line. When the agent asks, <kbd>Enter</kbd> allows and <kbd>Esc</kbd> denies. <kbd>Ctrl</kbd><kbd>L</kbd> asks for a fix when a Studio Output error has focus, and sends the selection to the chat everywhere else.</p>
+
+<h2 id="change">Change a shortcut</h2>
+<figure class="shot"><img src="img/settings-shortcuts.png" alt="Settings, Shortcuts: a table of commands with their keys and an On switch for each, with Turn all off and Restore defaults at the top" width="1440" height="900" loading="lazy"></figure>
+<ul>
+  <li>Click a shortcut's keys and press the new ones. Fluw warns if another command already uses them.</li>
+  <li>The switch next to each one turns it off.</li>
+  <li><span class="ui">Turn all off</span> and <span class="ui">Restore defaults</span> work on the whole list.</li>
+</ul>
+<p>Commands without a default shortcut, like <span class="ui">Close all</span>, <span class="ui">Save as…</span> and the Git and Yeet commands, are in the command palette (<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>).</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>

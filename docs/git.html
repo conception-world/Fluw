@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git · Fluw</title>
+<meta name="description" content="Commit, pull, push, branches, history and publishing to GitHub, from the Git view.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<nav class="side" aria-label="Site">
+  <a class="brand" href="index.html"><img src="icon.svg" alt="">Fluw</a>
+  <ul class="pages">
+    <li><a class="page" href="index.html">Overview</a></li>
+    <li><a class="page" href="getting-started.html">Getting started</a></li>
+    <li><a class="page" href="chat-and-agents.html">Chat and agents</a></li>
+    <li><a class="page" href="review-and-undo.html">Review and undo</a></li>
+    <li><a class="page" href="roblox-studio.html">Roblox Studio and Yeet</a></li>
+    <li><a class="page" href="editor.html">Editor</a></li>
+    <li><a class="page" href="git.html" aria-current="page">Git</a></li>
+    <li><a class="page" href="workspace.html">Workspace</a></li>
+    <li><a class="page" href="accounts-and-free-models.html">Accounts and free models</a></li>
+    <li><a class="page" href="tonight.html">Tonight</a></li>
+    <li><a class="page" href="settings.html">Settings</a></li>
+    <li><a class="page" href="shortcuts.html">Shortcuts</a></li>
+  </ul>
+  <ul class="out">
+    <li><a class="page" href="https://github.com/conception-world/Fluw">Source on GitHub</a></li>
+    <li><a class="page" href="https://github.com/conception-world/Fluw/releases">Releases</a></li>
+  </ul>
+</nav>
+<main>
+<article>
+<h1>Git</h1>
+<p class="lede">The <span class="ui">Git</span> view covers what you do every day: see what changed, commit, sync, switch branches, and publish to GitHub.</p>
+<figure class="shot"><img src="img/git.png" alt="The Git view: branch main, a commit message box, Commit all, the Changes list with four files, and History" width="1440" height="900" loading="lazy"></figure>
+
+<h2 id="changes">Changes and commit</h2>
+<p><span class="ui">Changes</span> lists every changed file; click one to see its diff. Write a message and commit. With nothing staged, the button commits everything (<span class="ui">Commit all</span>).</p>
+
+<h2 id="sync">Pull, push and sync</h2>
+<p><span class="ui">Pull</span>, <span class="ui">Push</span> and <span class="ui">Sync</span> are in the view's menu and in the command palette as <span class="ui">Git: Pull</span>, <span class="ui">Git: Push</span> and <span class="ui">Git: Sync</span>. <span class="ui">Git: Refresh</span> reloads the status.</p>
+
+<h2 id="branches">Branches</h2>
+<p>Click the branch name, or use <span class="ui">Git: Switch branch</span>, to search your branches, switch, or create a new one.</p>
+
+<h2 id="history">History</h2>
+<p><span class="ui">History</span> lists the commits. Open one to see the files it changed and their diffs.</p>
+
+<h2 id="publish">Publish to GitHub</h2>
+<p><span class="ui">Publish to GitHub</span> creates a repository on GitHub and pushes the project. It uses the GitHub CLI; <span class="ui">Settings</span> › <span class="ui">Git</span> shows whether it's installed and signed in, and helps with both.</p>
+
+<h2 id="clone">Clone</h2>
+<p><span class="ui">Clone repository</span> on the home screen clones a repository and opens it.</p>
+</article>
+<footer>Fluw is open source under the MIT license. Fluw is not affiliated with Roblox, Anthropic or OpenAI.</footer>
+</main>
+</body>
+</html>
