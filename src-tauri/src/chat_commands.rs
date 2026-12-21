@@ -100,6 +100,16 @@ pub async fn chat_reply(
 }
 
 #[tauri::command]
+pub async fn chat_warm(runtime: State<'_, Runtime>, project: String, id: String) -> Result<(), String> {
+    let runtime = runtime.inner().clone();
+    blocking(move || {
+        runtime.warm(&project, &id);
+        Ok(())
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn chat_stop(runtime: State<'_, Runtime>, project: String, id: String) -> Result<(), String> {
     let runtime = runtime.inner().clone();
     blocking(move || runtime.stop(&project, &id)).await

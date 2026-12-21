@@ -10,6 +10,7 @@ import {
   toMarker, toRange, type LspCompletionItem, type LspCompletionList, type LspDiagnostic, type LspHover, type LspLocation,
 } from './convert'
 import { luau } from './status.svelte'
+import { sleeper } from './sleep'
 import { toast } from '../ui/toast.svelte'
 
 const SETTINGS = {
@@ -45,6 +46,9 @@ const uriOf = (model: monaco.editor.ITextModel) => {
 const isLuauModel = (model: monaco.editor.ITextModel) => model.getLanguageId() === 'luau' && relOf(model) !== null
 const docId = (model: monaco.editor.ITextModel) => ({ uri: uriOf(model)! })
 const luauModels = () => monaco.editor.getModels().filter(isLuauModel)
+const SLEEP_AFTER = 5 * 60_000
+const idle = sleeper(SLEEP_AFTER, () => void sleepLuau())
+const recount = () => queueMicrotask(() => idle(luauModels().length))
 
 function clearMarkers() {
   for (const m of monaco.editor.getModels()) monaco.editor.setModelMarkers(m, 'luau', [])
@@ -60,6 +64,7 @@ function didOpen(model: monaco.editor.ITextModel) {
 function attachModel(model: monaco.editor.ITextModel) {
   if (!isLuauModel(model)) return
   if (luau.state === 'off') void startLuau()
+  recount()
   if (ready()) didOpen(model)
   model.onDidChangeContent((e) => {
     const uri = uriOf(model)
@@ -72,6 +77,7 @@ function attachModel(model: monaco.editor.ITextModel) {
   model.onWillDispose(() => {
     const uri = uriOf(model)
     if (rpc && uri && opened.delete(uri)) rpc.notify('textDocument/didClose', { textDocument: { uri } })
+    recount()
   })
 }
 
@@ -249,6 +255,14 @@ export async function startLuau() {
   } finally {
     launching = false
   }
+}
+
+async function sleepLuau() {
+  if (launching || luauModels().length || (luau.state !== 'ready' && luau.state !== 'starting')) return
+  dropConnection()
+  luau.state = 'off'
+  luau.detail = ''
+  await invoke('lsp_stop').catch(() => {})
 }
 
 export async function restartLuau() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agentMeta, applySuggestion, shortPaths, contextLevel, contextShare, contextTip, tasksTip, commandItems, DEFAULT_EFFORTS, effortsFor, effortTip, lockTip, modeTip, nextMode, queuedLabel, sendButton } from './composer'
+import { agentMeta, applySuggestion, warmGate, shortPaths, contextLevel, contextShare, contextTip, tasksTip, commandItems, DEFAULT_EFFORTS, effortsFor, effortTip, lockTip, modeTip, nextMode, queuedLabel, sendButton } from './composer'
 
 describe('composer', () => {
   it('measures context share and level', () => {
@@ -71,5 +71,13 @@ describe('composer', () => {
     expect(sendButton(false, true, '23:00')).toEqual({ kind: 'stop', tip: 'Stop' })
     expect(sendButton(true, false, '01:30')).toEqual({ kind: 'queue', tip: 'Run tonight at 01:30' })
     expect(sendButton(true, true, '23:00')).toEqual({ kind: 'queue', tip: 'Run tonight at 23:00' })
+  })
+
+  it('warms each chat at most once a minute while typing', () => {
+    const due = warmGate(60_000)
+    expect(due('a', 0)).toBe(true)
+    expect(due('a', 59_999)).toBe(false)
+    expect(due('b', 59_999)).toBe(true)
+    expect(due('a', 60_000)).toBe(true)
   })
 })

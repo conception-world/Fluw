@@ -10,7 +10,7 @@ export type FreePhase =
   | { kind: 'noNode' }
   | { kind: 'missing' }
   | { kind: 'crashed'; message: string }
-export type FreeStatus = { phase: FreePhase; version: string; catalog: number }
+export type FreeStatus = { phase: FreePhase; version: string; catalog: number; hasKeys: boolean }
 export type FreeProvider = { platform: string; name: string; url: string; free: string; fields: string[] }
 export type FreeModel = { id: string; name: string; available: boolean; platforms: string[] }
 
@@ -25,6 +25,7 @@ let status: FreeStatus = {
   phase: SAMPLE_PHASES[sample('free') ?? ''] ?? { kind: 'running', requestsToday: 1204, fallbacksToday: 3 },
   version: '0.16.75',
   catalog: 0,
+  hasKeys: true,
 }
 
 const KEY = ['API key']
@@ -61,6 +62,8 @@ const MODELS: FreeModel[] = [
 const settled = <T>(value: T) => Promise.resolve(value)
 
 export const freeStatus = (): Promise<FreeStatus> => (inTauri ? invoke('free_status') : settled(status))
+export const freeWake = (): Promise<FreeStatus> => (inTauri ? invoke('free_wake') : settled(status))
+export const routerUsable = (s: FreeStatus): boolean => s.hasKeys && ['running', 'starting', 'stopped'].includes(s.phase.kind)
 export const freeRestart = (): Promise<FreeStatus> => (inTauri ? invoke('free_restart') : settled(status))
 export const freeProviders = (): Promise<FreeProvider[]> => (inTauri ? invoke('free_providers') : settled(PROVIDERS))
 export const freeKeys = (): Promise<FreeKey[]> => (inTauri ? invoke('free_keys') : settled(keys))

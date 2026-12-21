@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 use tauri::WebviewWindow;
 
 type Cell = Arc<Mutex<Option<Mcp>>>;
@@ -16,6 +17,7 @@ type Cell = Arc<Mutex<Option<Mcp>>>;
 #[derive(Default)]
 pub struct Studios {
     slots: Mutex<HashMap<String, Cell>>,
+    used: Mutex<HashMap<String, Instant>>,
 }
 
 impl Studios {
@@ -41,8 +43,21 @@ impl Studios {
             None => start()?,
         };
         let result = mcp.call(tool, args)?;
+        self.used.lock().unwrap_or_else(|e| e.into_inner()).insert(label.to_string(), Instant::now());
         *guard = Some(mcp);
         Ok(result)
+    }
+
+    pub fn close_idle(&self, after: Duration) {
+        let quiet: Vec<Cell> = {
+            let used = self.used.lock().unwrap_or_else(|e| e.into_inner());
+            self.slots().iter().filter(|(label, _)| used.get(*label).is_some_and(|at| at.elapsed() >= after)).map(|(_, cell)| cell.clone()).collect()
+        };
+        for cell in quiet {
+            if let Ok(mut guard) = cell.try_lock() {
+                drop(guard.take());
+            }
+        }
     }
 
     pub fn call(&self, label: &str, project: &Path, tool: &str, args: Value) -> Result<Value, String> {
@@ -127,9 +142,35 @@ fn listing() -> String {
     if let Ok(fake) = std::env::var("FLUW_TASKLIST") {
         return fake;
     }
-    let mut cmd = process::command("tasklist", Path::new("."));
-    cmd.args(["/FO", "CSV", "/NH"]);
-    cmd.output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    process_names().iter().map(|name| format!("\"{name}\"\n")).collect()
+}
+
+#[cfg(windows)]
+fn process_names() -> Vec<String> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
+    let mut names = Vec::new();
+    unsafe {
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snapshot == INVALID_HANDLE_VALUE {
+            return names;
+        }
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut more = Process32FirstW(snapshot, &mut entry) != 0;
+        while more {
+            let len = entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
+            names.push(String::from_utf16_lossy(&entry.szExeFile[..len]));
+            more = Process32NextW(snapshot, &mut entry) != 0;
+        }
+        CloseHandle(snapshot);
+    }
+    names
+}
+
+#[cfg(not(windows))]
+fn process_names() -> Vec<String> {
+    Vec::new()
 }
 
 pub const PLACE_FILES: [&str; 2] = [".yeet/active-place.json", LINK];
@@ -326,6 +367,12 @@ mod tests {
         assert_eq!(studios.live(), 1);
         studios.close_all();
         assert_eq!(studios.live(), 0);
+    }
+
+    #[test]
+    fn the_process_list_comes_from_windows_itself() {
+        let me = std::env::current_exe().unwrap().file_name().unwrap().to_string_lossy().to_ascii_lowercase();
+        assert!(process_names().iter().any(|n| n.to_ascii_lowercase() == me));
     }
 
     #[test]

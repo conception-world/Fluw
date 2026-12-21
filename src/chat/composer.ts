@@ -74,3 +74,13 @@ export type SendButton = { kind: 'send' | 'stop' | 'queue'; tip: string }
 
 export const sendButton = (moon: boolean, running: boolean, start: string): SendButton =>
   moon ? { kind: 'queue', tip: `Run tonight at ${start}` } : running ? { kind: 'stop', tip: 'Stop' } : { kind: 'send', tip: 'Send' }
+
+export function warmGate(every: number): (id: string, now?: number) => boolean {
+  const last = new Map<string, number>()
+  return (id, now = Date.now()) => {
+    const at = last.get(id)
+    if (at !== undefined && now - at < every) return false
+    last.set(id, now)
+    return true
+  }
+}

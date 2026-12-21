@@ -2,7 +2,10 @@ import type { editor } from 'monaco-editor'
 
 export function fluwTheme(): editor.IStandaloneThemeData {
   const css = getComputedStyle(document.documentElement)
-  const c = (name: string) => css.getPropertyValue(`--${name}`).trim()
+  const c = (name: string) => {
+    const value = css.getPropertyValue(`--${name}`).trim()
+    return /^#[0-9a-f]{3}$/i.test(value) ? `#${[...value.slice(1)].map((d) => d + d).join('')}` : value
+  }
   const bare = (name: string) => c(name).slice(1)
   return {
     base: 'vs-dark',

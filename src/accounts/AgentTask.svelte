@@ -1,7 +1,6 @@
 <script lang="ts">
   import { X } from '@lucide/svelte'
   import IconButton from '../ui/IconButton.svelte'
-  import TerminalView from '../terminal/TerminalView.svelte'
   import { agentTask, endTask, taskCopy, taskDone } from './task.svelte'
 
   let { where }: { where: string } = $props()
@@ -30,7 +29,7 @@
       <IconButton icon={X} label="Cancel" size={28} onclick={endTask} />
     </div>
     {#key task.tab.id}
-      <div class="term"><TerminalView tab={task.tab} visible /></div>
+      <div class="term">{#await import('../terminal/TerminalView.svelte') then { default: TerminalView }}<TerminalView tab={task.tab} visible />{/await}</div>
     {/key}
   </div>
 {/if}

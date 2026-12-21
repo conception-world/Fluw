@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { inTauri, project } from '../lib/ipc'
 import type { ChatMeta } from '../chat/types'
-import { freeKeys, freeStatus } from '../free/ipc'
+import { freeStatus, routerUsable } from '../free/ipc'
 import type { Agent } from './auto'
 import type { Role } from './roles'
 
@@ -36,7 +36,7 @@ export async function installedAgents(): Promise<Agent[]> {
     .then((clis) => clis.find((c) => c.provider === 'codex')?.installed !== false)
     .catch(() => true)
   const free = await freeStatus()
-    .then(async (status) => status.phase.kind === 'running' && (await freeKeys()).length > 0)
+    .then(routerUsable)
     .catch(() => false)
   return all.filter((a) => (a === 'codex' ? codex : a === 'free' ? free : true))
 }

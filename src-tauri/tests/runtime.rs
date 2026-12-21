@@ -333,6 +333,25 @@ fn with_fluws_own_tasks_off_the_summary_never_calls_claude_code() {
 }
 
 #[test]
+fn with_fluws_own_tasks_off_a_finished_turn_never_wakes_the_router() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let env = setup();
+    let asked = Arc::new(AtomicUsize::new(0));
+    let (count, config_dir) = (asked.clone(), env._dir.path().join("free-config"));
+    env.runtime.attach_free(Arc::new(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+        Ok(fluw_lib::agent::launch::FreeCtx { endpoint: None, has_key: false, config_dir: config_dir.clone() })
+    }));
+    let rig = rig(&env);
+    rig.sign_in("claude");
+    rig.set(|s| s.free_fluw_tasks = false);
+    env.send("oi");
+    env.wait_status("idle");
+    wait("summary", || env.meta().summary == "echo: oi");
+    assert_eq!(asked.load(Ordering::SeqCst), 0);
+}
+
+#[test]
 fn the_free_key_never_reaches_a_summary_even_with_fluws_own_tasks_off() {
     let env = setup();
     attach_free(&env, Some(("http://127.0.0.1:4100", "freellmapi-k")), true);
@@ -396,6 +415,61 @@ fn relaunch_resumes_session() {
     let args: Vec<&str> = second["args"].as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
     let at = args.iter().position(|a| *a == "--resume").unwrap();
     assert_eq!(args[at + 1], "s-1");
+}
+
+#[test]
+fn an_idle_chat_goes_to_sleep_quietly_and_wakes_up_resuming_the_session() {
+    let env = setup();
+    env.send("um");
+    wait("first result", || env.has("result"));
+    env.wait_status("idle");
+    let first = env.args_file();
+    assert_eq!(env.runtime.sleep_idle(Duration::from_secs(3600)), 0);
+    assert_eq!(env.runtime.sleep_idle(Duration::ZERO), 1);
+    assert!(!env.has("fluw_exit"));
+    env.send("dois");
+    wait("second result", || env.count("result") == 2);
+    let second = env.args_file();
+    assert_ne!(second["pid"], first["pid"]);
+    let args: Vec<&str> = second["args"].as_array().unwrap().iter().map(|a| a.as_str().unwrap()).collect();
+    let at = args.iter().position(|a| *a == "--resume").unwrap();
+    assert_eq!(args[at + 1], "s-1");
+}
+
+#[test]
+fn a_busy_chat_or_one_with_remote_control_stays_awake() {
+    let env = setup();
+    env.send("slow");
+    env.wait_status("running");
+    assert_eq!(env.runtime.sleep_idle(Duration::ZERO), 0);
+    env.runtime.stop(&env.project, &env.id).unwrap();
+    env.wait_status("idle");
+    let mut meta = env.meta();
+    meta.remote_url = Some("https://claude.ai/code/x".into());
+    env.chats.save(&env.project, &meta).unwrap();
+    assert_eq!(env.runtime.sleep_idle(Duration::ZERO), 0);
+}
+
+#[test]
+fn warming_up_starts_the_agent_before_the_message_and_the_message_reuses_it() {
+    let env = setup();
+    env.runtime.warm(&env.project, &env.id);
+    let warmed = env.args_file();
+    env.send("oi");
+    wait("result", || env.has("result"));
+    assert_eq!(env.args_file()["pid"], warmed["pid"]);
+    assert!(!env.has("fluw_error"));
+}
+
+#[test]
+fn warming_up_a_free_chat_without_the_router_stays_silent() {
+    let env = setup();
+    attach_free(&env, None, false);
+    env.runtime.set_operator(&env.project, &env.id, "free", None, None).unwrap();
+    env.runtime.warm(&env.project, &env.id);
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(!env.has("fluw_error"));
+    assert!(!env.chats.dir(&env.project, &env.id).unwrap().join("tmp").join("fake-args.json").is_file());
 }
 
 #[test]

@@ -1,9 +1,70 @@
 use crate::store::DataDir;
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 pub const HOME: &str = "home";
+pub const REST_AFTER: Duration = Duration::from_secs(60);
+
+#[derive(Default)]
+pub struct Resting(Mutex<HashMap<String, Instant>>);
+
+impl Resting {
+    fn blur(&self, label: &str, at: Instant) {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).entry(label.to_string()).or_insert(at);
+    }
+
+    fn focus(&self, label: &str) {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).remove(label);
+    }
+
+    fn due(&self, now: Instant, after: Duration) -> Vec<String> {
+        let mut map = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let due: Vec<String> =
+            map.iter().filter(|(_, since)| now.saturating_duration_since(**since) >= after).map(|(label, _)| label.clone()).collect();
+        for label in &due {
+            map.remove(label);
+        }
+        due
+    }
+
+    pub fn rest_idle(&self, app: &AppHandle) {
+        for label in self.due(Instant::now(), REST_AFTER) {
+            if let Some(window) = app.get_webview_window(&label) {
+                set_memory(&window, true);
+            }
+        }
+    }
+}
+
+#[cfg(windows)]
+fn set_memory(window: &WebviewWindow, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+    };
+    use windows_core::Interface;
+    let level = if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+    let _ = window.with_webview(move |webview| unsafe {
+        if let Ok(core) = webview.controller().CoreWebView2().and_then(|core| core.cast::<ICoreWebView2_19>()) {
+            let _ = core.SetMemoryUsageTargetLevel(level);
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn set_memory(_: &WebviewWindow, _: bool) {}
+
+#[tauri::command]
+pub fn window_focus(window: WebviewWindow, focused: bool, resting: State<'_, Resting>) {
+    if focused {
+        resting.focus(window.label());
+        set_memory(&window, false);
+    } else {
+        resting.blur(window.label(), Instant::now());
+    }
+}
 
 static OPENING: Mutex<()> = Mutex::new(());
 
@@ -104,6 +165,20 @@ mod tests {
         assert_ne!(a, label_for("d:/games/b"));
         assert!(a.starts_with("p-"));
         assert_eq!(a.len(), 18);
+    }
+
+    #[test]
+    fn a_window_rests_only_after_it_stays_out_of_focus_long_enough() {
+        let rest = Resting::default();
+        let start = Instant::now();
+        let after = Duration::from_secs(60);
+        rest.blur("p-a", start);
+        rest.blur("p-b", start);
+        rest.blur("p-a", start + Duration::from_secs(50));
+        rest.focus("p-b");
+        assert!(rest.due(start + Duration::from_secs(59), after).is_empty());
+        assert_eq!(rest.due(start + after, after), vec!["p-a".to_string()]);
+        assert!(rest.due(start + after * 3, after).is_empty());
     }
 
     #[test]

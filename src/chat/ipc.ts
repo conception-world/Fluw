@@ -91,6 +91,9 @@ export const chatUnlockStudio = (id: string, free: boolean): Promise<void> =>
 export const chatSeen = (id: string): Promise<void> =>
   inTauri ? invoke('chat_seen', { project: proj, id }) : done
 
+export const chatWarm = (id: string): Promise<void> =>
+  inTauri ? invoke('chat_warm', { project: proj, id }) : done
+
 export const chatMarkLong = (id: string, tokens: number): Promise<number | null> =>
   inTauri ? invoke('chat_mark_long', { project: proj, id, tokens }) : Promise.resolve(null)
 

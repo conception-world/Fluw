@@ -105,6 +105,26 @@ mod tests {
     }
 
     #[test]
+    fn a_quiet_studio_link_closes_and_the_next_call_opens_it_again() {
+        let tmp = tempfile::tempdir().unwrap();
+        linked(tmp.path(), 4242);
+        let studios = Studios::default();
+        let starts = std::cell::Cell::new(0);
+        let counted = || {
+            starts.set(starts.get() + 1);
+            start(tmp.path())()
+        };
+        let go = || read(&studios, "w", tmp.path(), Some(fake()), &counted);
+        assert!(matches!(go(), Console::Ready { .. }));
+        studios.close_idle(std::time::Duration::from_secs(600));
+        assert!(matches!(go(), Console::Ready { .. }));
+        assert_eq!(starts.get(), 1);
+        studios.close_idle(std::time::Duration::ZERO);
+        assert!(matches!(go(), Console::Ready { .. }));
+        assert_eq!(starts.get(), 2);
+    }
+
+    #[test]
     fn console_serializes_with_a_kind_tag() {
         let json = serde_json::to_value(Console::Closed { place: 1, others: vec![2] }).unwrap();
         assert_eq!(json, json!({ "kind": "closed", "place": 1, "others": [2] }));

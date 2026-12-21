@@ -1,6 +1,6 @@
 import { toast } from '../ui/toast.svelte'
 import { confirm } from '../ui/confirm.svelte'
-import { freeKeyAdd, freeKeyRemove, freeKeys, freeModels, freeProviders, freeRestart, freeStatus, onFreeChanged, type FreeKey, type FreeModel, type FreeProvider, type FreeStatus } from './ipc'
+import { freeKeyAdd, freeKeyRemove, freeKeys, freeModels, freeProviders, freeRestart, freeStatus, freeWake, onFreeChanged, type FreeKey, type FreeModel, type FreeProvider, type FreeStatus } from './ipc'
 
 export const free = $state<{ status: FreeStatus | null; keys: FreeKey[]; providers: FreeProvider[]; models: FreeModel[]; loaded: boolean }>({
   status: null,
@@ -34,7 +34,7 @@ async function loadKeys() {
 function apply(status: FreeStatus) {
   const before = free.status
   free.status = status
-  if (status.phase.kind !== 'running') {
+  if (status.phase.kind !== 'running' && status.phase.kind !== 'stopped') {
     free.keys = []
     free.models = []
   }
@@ -49,7 +49,7 @@ export function watchFree(): () => void {
     void freeStatus()
       .then((status) => !stopped && apply(status))
       .catch(fail)
-  void freeStatus()
+  void freeWake()
     .then(async (status) => {
       if (stopped) return
       free.status = status

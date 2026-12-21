@@ -1,4 +1,5 @@
 import { getCurrentWebview } from '@tauri-apps/api/webview'
+import { onMonaco } from '../editor/lazy'
 import { setShortcuts } from '../lib/commands.svelte'
 import { inTauri } from '../lib/ipc'
 import { toast } from '../ui/toast.svelte'
@@ -47,7 +48,7 @@ export function watchSettings(): () => void {
     })
     $effect(() => {
       const prefs = { codeSize, tabSize, wordWrap }
-      void import('../editor/monaco').then((m) => m.applyCodePrefs(prefs))
+      onMonaco((m) => m.applyCodePrefs(prefs))
     })
   })
   return () => {

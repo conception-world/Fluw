@@ -29,6 +29,9 @@ const preview = {
   layouts: new Map<string, Layout>(),
 }
 
+export const windowFocus = (focused: boolean): Promise<void> =>
+  inTauri ? invoke('window_focus', { focused }) : Promise.resolve()
+
 export const recentList = (): Promise<Recent[]> =>
   inTauri ? invoke('recent_list') : Promise.resolve(preview.recent)
 

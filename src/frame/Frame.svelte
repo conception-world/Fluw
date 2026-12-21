@@ -47,7 +47,7 @@
   import { watchYeet } from '../yeet/yeet.svelte'
   import { watchOutput } from '../studio/output.svelte'
   import { watchPlaytest } from '../studio/playtest.svelte'
-  import { restartLuau, wireLuau } from '../lsp/session'
+  import { loadMonaco, onMonaco } from '../editor/lazy'
 
   const isPreviewable = (path: string | null) => !!path && tabKind(path) === 'text' && isMarkdown(path)
   let width = $state(window.innerWidth)
@@ -263,8 +263,10 @@
         void newChat().catch((e) => toast(String(e)))
       } }),
     ]
-    disposers.push(register({ id: 'luau.restart', label: 'Restart Luau language server', keys: 'Mod+Alt+L', when: () => inTauri, run: () => void restartLuau() }))
-    const unwire = wireLuau()
+    disposers.push(register({ id: 'luau.restart', label: 'Restart Luau language server', keys: 'Mod+Alt+L', when: () => inTauri, run: () => void loadMonaco().then(() => import('../lsp/session')).then((s) => s.restartLuau()) }))
+    let unwire: (() => void) | null = null
+    let gone = false
+    onMonaco(() => void import('../lsp/session').then((s) => (gone ? undefined : (unwire = s.wireLuau()))))
     const noReload = (e: KeyboardEvent) => {
       if (inTauri) blockReload(e)
     }
@@ -298,7 +300,8 @@
     return () => {
       stop()
       window.removeEventListener('keydown', noReload, true)
-      unwire()
+      gone = true
+      unwire?.()
       stopGit()
       stopStudio()
       stopSettings()

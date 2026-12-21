@@ -20,8 +20,11 @@ use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::thread::JoinHandle;
+use std::time::Duration;
 
 pub(super) const HANDOFF: &str = "handoff.txt";
+pub const SLEEP_AFTER: Duration = Duration::from_secs(10 * 60);
+pub const IDLE_CHECK: Duration = Duration::from_secs(60);
 const MODES: [&str; 4] = ["default", "acceptEdits", "plan", "auto"];
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -98,6 +101,7 @@ pub(super) struct Proc {
     pub(super) streams: Mutex<Option<(ChildStdout, ChildStderr)>>,
     pub(super) reader: Mutex<Option<JoinHandle<()>>>,
     pub(super) killed: AtomicBool,
+    pub(super) used: AtomicU64,
 }
 
 impl Proc {
@@ -123,6 +127,14 @@ impl Proc {
 
     fn alive(&self) -> bool {
         !self.killed.load(Ordering::SeqCst)
+    }
+
+    fn touch(&self) {
+        self.used.store(now_ms(), Ordering::SeqCst);
+    }
+
+    fn quiet_for(&self, now: u64) -> Duration {
+        Duration::from_millis(now.saturating_sub(self.used.load(Ordering::SeqCst)))
     }
 }
 
@@ -225,7 +237,7 @@ impl Core {
 
     fn summarize(&self, project: &str, id: &str) {
         let enabled = self.pool().is_some_and(|p| (p.settings)().free_fluw_tasks);
-        let free = self.free_ctx().ok();
+        let free = if enabled { self.free_ctx().ok() } else { None };
         let secrets = self.secrets();
         let env = oneshot::free(enabled, free);
         let ask = (!env.is_empty()).then(|| move |prompt: &str| oneshot::run(Path::new(project), prompt, "", env));
@@ -376,6 +388,7 @@ impl Core {
             streams: Mutex::new(Some((stdout, stderr))),
             reader: Mutex::new(None),
             killed: AtomicBool::new(false),
+            used: AtomicU64::new(now_ms()),
         }))
     }
 
@@ -424,10 +437,42 @@ impl Core {
                 p
             }
         };
+        proc.touch();
         if start {
             self.start(&proc);
         }
         Ok(proc)
+    }
+
+    fn warm(self: &Arc<Self>, project: &str, id: &str) {
+        let Ok(meta) = self.chats.get(project, id) else { return };
+        if matches!(meta.status.as_str(), "running" | "waiting") {
+            return;
+        }
+        if meta.operator == "free" && !self.free_ctx().is_ok_and(|f| f.endpoint.is_some() && f.has_key) {
+            return;
+        }
+        let _ = self.ensure(project, id, true);
+    }
+
+    pub(super) fn sleep_idle(&self, after: Duration) -> usize {
+        let _launch = lock(&self.launch);
+        let now = now_ms();
+        let live: Vec<Arc<Proc>> = lock(&self.procs).values().cloned().collect();
+        let quiet: Vec<String> = live
+            .iter()
+            .filter(|p| p.quiet_for(now) >= after && lock(&p.asks).is_empty())
+            .filter(|p| !self.switching.active(&proc_key(&p.project, &p.id)))
+            .filter(|p| self.chats.get(&p.project, &p.id).is_ok_and(|m| !matches!(m.status.as_str(), "running" | "waiting") && m.remote_url.is_none()))
+            .map(|p| {
+                p.replaced.store(true, Ordering::SeqCst);
+                proc_key(&p.project, &p.id)
+            })
+            .collect();
+        if !quiet.is_empty() {
+            self.close_where(false, true, |p| quiet.contains(&proc_key(&p.project, &p.id)));
+        }
+        quiet.len()
     }
 
     fn start(self: &Arc<Self>, proc: &Arc<Proc>) {
@@ -471,6 +516,7 @@ impl Core {
             if proc.replaced.load(Ordering::SeqCst) {
                 break;
             }
+            proc.touch();
             let text = String::from_utf8_lossy(&buf);
             let text = text.trim();
             if text.is_empty() {
@@ -594,6 +640,7 @@ impl Core {
     }
 
     pub(super) fn write(&self, proc: &Proc, value: &Value) -> Result<(), String> {
+        proc.touch();
         let mut io = lock(&proc.io);
         if io.ready {
             put(&mut io.stdin, value)
@@ -1111,6 +1158,14 @@ impl Runtime {
 
     pub fn close_all(&self) {
         self.core.close_where(false, false, |_| true);
+    }
+
+    pub fn warm(&self, project: &str, id: &str) {
+        self.core.warm(project, id)
+    }
+
+    pub fn sleep_idle(&self, after: Duration) -> usize {
+        self.core.sleep_idle(after)
     }
 
     pub fn busy(&self) -> usize {

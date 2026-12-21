@@ -119,6 +119,7 @@ pub fn launch_settings(effort: &str, ultracode: bool, hooks: Option<Value>, mcp_
     }
     if !mcp_off.is_empty() {
         settings["permissions"]["deny"] = mcp_off.iter().map(|n| format!("mcp__{}", n.replace(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-', "_"))).collect();
+        settings["deniedMcpServers"] = mcp_off.iter().map(|n| json!({"serverName": n})).collect();
     }
     settings
 }
@@ -291,7 +292,10 @@ mod tests {
         assert_eq!(launch_settings("high", false, None, &[]), json!({"effortLevel": "high"}));
         assert_eq!(launch_settings("", false, None, &[]), json!({}));
         let off = ["painter".to_string(), "blender".to_string()];
-        assert_eq!(launch_settings("", false, None, &off), json!({"permissions": {"deny": ["mcp__painter", "mcp__blender"]}}));
+        assert_eq!(
+            launch_settings("", false, None, &off),
+            json!({"permissions": {"deny": ["mcp__painter", "mcp__blender"]}, "deniedMcpServers": [{"serverName": "painter"}, {"serverName": "blender"}]})
+        );
         assert_eq!(
             launch_settings("high", true, None, &off)["permissions"],
             json!({"allow": ["Workflow"], "deny": ["mcp__painter", "mcp__blender"]})

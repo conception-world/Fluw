@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { EDITOR_OPTIONS, monaco } from '../editor/monaco'
+  import type * as Monaco from 'monaco-editor'
+  import { loadMonaco } from '../editor/lazy'
   import { parseDiffKey } from '../editor/tabs'
   import { isLuau } from '../chat/text'
   import { binaryMessage, git } from './git.svelte'
@@ -9,9 +10,10 @@
   let { tab }: { tab: string } = $props()
 
   let host: HTMLDivElement
-  let editor: monaco.editor.IStandaloneDiffEditor | null = null
-  let left: monaco.editor.ITextModel | null = null
-  let right: monaco.editor.ITextModel | null = null
+  let api: typeof import('../editor/monaco').monaco | null = null
+  let editor = $state.raw<Monaco.editor.IStandaloneDiffEditor | null>(null)
+  let left: Monaco.editor.ITextModel | null = null
+  let right: Monaco.editor.ITextModel | null = null
   let note = $state('')
   let token = 0
 
@@ -26,8 +28,8 @@
     note = ''
     const lang = isLuau(path) ? 'luau' : undefined
     if (!left || !right) {
-      left = monaco.editor.createModel(texts.left, lang)
-      right = monaco.editor.createModel(texts.right, lang)
+      left = api!.editor.createModel(texts.left, lang)
+      right = api!.editor.createModel(texts.right, lang)
       editor?.setModel({ original: left, modified: right })
       return
     }
@@ -47,19 +49,24 @@
   }
 
   onMount(() => {
-    editor = monaco.editor.createDiffEditor(host, {
-      ...EDITOR_OPTIONS,
-      readOnly: true,
-      originalEditable: false,
-      renderSideBySide: true,
-      renderSideBySideInlineBreakpoint: 480,
-      renderIndicators: false,
-      minimap: { enabled: false },
-      enableSplitViewResizing: true,
-      renderOverviewRuler: false,
+    let gone = false
+    void loadMonaco().then(({ monaco, EDITOR_OPTIONS }) => {
+      if (gone) return
+      api = monaco
+      editor = monaco.editor.createDiffEditor(host, {
+        ...EDITOR_OPTIONS,
+        readOnly: true,
+        originalEditable: false,
+        renderSideBySide: true,
+        renderSideBySideInlineBreakpoint: 480,
+        renderIndicators: false,
+        minimap: { enabled: false },
+        enableSplitViewResizing: true,
+        renderOverviewRuler: false,
+      })
     })
-    void refresh()
     return () => {
+      gone = true
       token++
       editor?.setModel(null)
       left?.dispose()

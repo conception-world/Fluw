@@ -129,10 +129,15 @@
     }
   })
 
+  let seen = $state(false)
+  $effect(() => {
+    if (visible) seen = true
+  })
+
   $effect(() => {
     const ptyId = tab.ptyId
     const t = term
-    if (!t) return
+    if (!t || (!seen && !tab.startup)) return
     let dead = false
     t.reset()
     const subscriptions = [onTermData(ptyId, (d) => t.write(d)), onTermExit(ptyId, () => {

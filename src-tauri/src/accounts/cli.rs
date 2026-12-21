@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
-use std::sync::mpsc;
-use std::time::Duration;
+use std::sync::{LazyLock, Mutex, mpsc};
+use std::time::{Duration, SystemTime};
 
 const TIMEOUT: Duration = Duration::from_secs(5);
 const NPM_TIMEOUT: Duration = Duration::from_secs(10);
@@ -144,6 +144,21 @@ pub fn cli_version(exe: &Path) -> Option<String> {
         .and_then(|(_, out)| version_number(&first_line(&out)))
 }
 
+type Stamp = (PathBuf, SystemTime, u64);
+static VERSIONS: LazyLock<Mutex<BTreeMap<Stamp, String>>> = LazyLock::new(Mutex::default);
+
+pub fn cached_version(exe: &Path, read: impl Fn(&Path) -> Option<String>) -> Option<String> {
+    let Some(stamp) = std::fs::metadata(exe).ok().and_then(|m| Some((exe.to_path_buf(), m.modified().ok()?, m.len()))) else {
+        return read(exe);
+    };
+    if let Some(found) = VERSIONS.lock().unwrap_or_else(|e| e.into_inner()).get(&stamp) {
+        return Some(found.clone());
+    }
+    let version = read(exe)?;
+    VERSIONS.lock().unwrap_or_else(|e| e.into_inner()).insert(stamp, version.clone());
+    Some(version)
+}
+
 #[derive(Serialize, Deserialize, Default)]
 struct Cache {
     #[serde(flatten)]
@@ -185,7 +200,7 @@ pub fn latest_for(provider: Provider, file: &Path, now: u64) -> Option<String> {
 }
 
 pub fn status(provider: Provider, exe: Option<&Path>, path_var: Option<&OsStr>, latest: impl FnOnce() -> Option<String>) -> Cli {
-    let version = exe.and_then(cli_version);
+    let version = exe.and_then(|exe| cached_version(exe, cli_version));
     let installed = version.is_some();
     let call = invocation(provider.as_str(), exe, path_var);
     let update_call = exe.filter(|_| installed).map(origin_of).and_then(|o| update_line(provider, o, &call));
@@ -203,6 +218,25 @@ pub fn status(provider: Provider, exe: Option<&Path>, path_var: Option<&OsStr>, 
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn the_version_is_read_once_until_the_exe_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("tool.exe");
+        fs::write(&exe, "a").unwrap();
+        let calls = std::cell::Cell::new(0);
+        let read = |_: &Path| {
+            calls.set(calls.get() + 1);
+            Some(format!("1.{}", calls.get()))
+        };
+        assert_eq!(cached_version(&exe, &read).as_deref(), Some("1.1"));
+        assert_eq!(cached_version(&exe, &read).as_deref(), Some("1.1"));
+        assert_eq!(calls.get(), 1);
+        fs::write(&exe, "bb").unwrap();
+        assert_eq!(cached_version(&exe, &read).as_deref(), Some("1.2"));
+        let missing = dir.path().join("gone.exe");
+        assert_eq!(cached_version(&missing, |_: &Path| None), None);
+    }
 
     #[test]
     fn origin_comes_from_the_exe_path() {

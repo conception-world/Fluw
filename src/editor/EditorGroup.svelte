@@ -8,7 +8,8 @@
 
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { EDITOR_OPTIONS, monaco } from './monaco'
+  import type * as Monaco from 'monaco-editor'
+  import { loadMonaco } from './lazy'
   import Eye from '@lucide/svelte/icons/eye'
   import Minus from '@lucide/svelte/icons/minus'
   import X from '@lucide/svelte/icons/x'
@@ -18,7 +19,6 @@
   import MarkdownView from './MarkdownView.svelte'
   import ModelView from './ModelView.svelte'
   import DiffView from '../git/DiffView.svelte'
-  import NoteView from '../workspace/NoteView.svelte'
   import BoardView from '../workspace/BoardView.svelte'
   import CanvasView from '../workspace/CanvasView.svelte'
   import { isMarkdown, showsReadOnly, tabKind, tabSource } from './tabs'
@@ -27,7 +27,7 @@
   import { toast } from '../ui/toast.svelte'
   import { pressed, register, runKeys } from '../lib/commands.svelte'
   import InlineEdit from './InlineEdit.svelte'
-  import { Inline } from './inline.svelte'
+  import type { Inline } from './inline.svelte'
   import DiskBar from './DiskBar.svelte'
   import ReadOnly from '../frame/ReadOnly.svelte'
   import { access } from '../lib/access.svelte'
@@ -39,17 +39,34 @@
   let { group }: { group: Group } = $props()
 
   let host: HTMLDivElement
-  let editor: monaco.editor.IStandaloneCodeEditor | null = null
+  let editor = $state.raw<Monaco.editor.IStandaloneCodeEditor | null>(null)
   let inline = $state.raw<Inline | null>(null)
   let zone = $state<'center' | 'right' | null>(null)
+  let booting = false
+  let gone = false
+  let teardown: (() => void) | null = null
 
-  onMount(() => {
-    editor = monaco.editor.create(host, EDITOR_OPTIONS)
-    editor.addCommand(monaco.KeyCode.F1, () => {})
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => runKeys('Mod+P'))
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyP, () => runKeys('Mod+Shift+P'))
+  const wantsCode = $derived(!!group.active && tabKind(group.active) === 'text')
+
+  $effect(() => {
+    if (wantsCode && !booting) void boot()
+  })
+
+  onMount(() => () => {
+    gone = true
+    teardown?.()
+  })
+
+  async function boot() {
+    booting = true
+    const [{ monaco, EDITOR_OPTIONS }, { Inline }] = await Promise.all([loadMonaco(), import('./inline.svelte')])
+    if (gone) return
+    const ed = monaco.editor.create(host, EDITOR_OPTIONS)
+    ed.addCommand(monaco.KeyCode.F1, () => {})
+    ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => runKeys('Mod+P'))
+    ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyP, () => runKeys('Mod+Shift+P'))
     host.addEventListener('keydown', ownKey, true)
-    editor.addAction({
+    ed.addAction({
       id: 'fluw.askAi',
       label: 'Ask the AI',
       precondition: 'editorHasSelection',
@@ -57,8 +74,8 @@
       contextMenuOrder: 10,
       run: askSelection,
     })
-    inline = new Inline(editor, () => (group.active && tabKind(group.active) === 'text' ? group.active : null))
-    editor.addAction({
+    inline = new Inline(ed, () => (group.active && tabKind(group.active) === 'text' ? group.active : null))
+    ed.addAction({
       id: 'fluw.inlineEdit',
       label: 'Edit with AI',
       precondition: '!editorReadonly',
@@ -66,7 +83,7 @@
       contextMenuOrder: 11,
       run: () => inline?.open(),
     })
-    editor.onDidFocusEditorWidget(() => focus(editors, group.id))
+    ed.onDidFocusEditorWidget(() => focus(editors, group.id))
     const unregister = register({
       id: `chat.askSelection.${group.id}`,
       label: 'Ask the AI',
@@ -79,14 +96,15 @@
       when: () => paneOpen && !access.readOnly && editors.activeGroup === group.id && !!editor && !!group.active && tabKind(group.active) === 'text',
       run: () => inline?.open(),
     })
-    return () => {
+    teardown = () => {
       host.removeEventListener('keydown', ownKey, true)
       unregister()
       unregisterInline()
       inline?.dispose()
-      editor?.dispose()
+      ed.dispose()
     }
-  })
+    editor = ed
+  }
 
   function ownKey(e: KeyboardEvent) {
     if (e.repeat || !editor?.hasTextFocus()) return
@@ -97,7 +115,7 @@
     act()
   }
 
-  function askSelection(ed: monaco.editor.ICodeEditor = editor!) {
+  function askSelection(ed: Monaco.editor.ICodeEditor = editor!) {
     const sel = ed.getSelection()
     const model = ed.getModel()
     if (!sel || sel.isEmpty() || !group.active) return
@@ -105,7 +123,7 @@
     void ask({ text: selectionBlock(group.active, sel.startLineNumber, to, model!.getValueInRange(sel)) }).catch((e) => toast(String(e)))
   }
 
-  const views = new Map<string, monaco.editor.ICodeEditorViewState | null>()
+  const views = new Map<string, Monaco.editor.ICodeEditorViewState | null>()
   let shown: string | null = null
   let revealed = 0
 
@@ -192,7 +210,7 @@
     {#if kind === 'preview'}<MarkdownView path={tabSource(group.active!)} />{/if}
     {#if kind === 'diff'}{#key group.active}<DiffView tab={group.active!} />{/key}{/if}
     {#if kind === 'model'}{#key group.active}<ModelView path={tabSource(group.active!)} />{/key}{/if}
-    {#if kind === 'note'}{#key group.active}<NoteView path={tabSource(group.active!)} />{/key}{/if}
+    {#if kind === 'note'}{#key group.active}{#await import('../workspace/NoteView.svelte') then { default: NoteView }}<NoteView path={tabSource(group.active!)} />{/await}{/key}{/if}
     {#if kind === 'board'}{#key group.active}<BoardView path={tabSource(group.active!)} />{/key}{/if}
     {#if kind === 'canvas'}{#key group.active}<CanvasView path={tabSource(group.active!)} />{/key}{/if}
     {#if editors.drag}

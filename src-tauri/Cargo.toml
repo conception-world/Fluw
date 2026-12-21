@@ -1,6 +1,6 @@
 [package]
 name = "fluw"
-version = "0.4.0"
+version = "0.5.0"
 description = "An IDE for Roblox games, driven by Claude Code and Codex"
 authors = ["Fluw contributors"]
 license = "MIT"
@@ -37,7 +37,9 @@ sha2 = "0.11.3"
 tungstenite = "0.30"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Credentials", "Win32_System_JobObjects", "Win32_System_Power", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+webview2-com = "0.39"
+windows-core = "0.62"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Credentials", "Win32_System_Diagnostics_ToolHelp", "Win32_System_JobObjects", "Win32_System_Power", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 [dev-dependencies]
 tempfile = "3"

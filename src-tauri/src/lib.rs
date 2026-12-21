@@ -91,6 +91,7 @@ pub fn run() {
         .manage(data)
         .manage(accounts)
         .manage(watcher::Watchers::default())
+        .manage(windows::Resting::default())
         .manage(terminal::Terminals::default())
         .manage(lsp::Lsps::default())
         .manage(agent::inline::Inlines::default())
@@ -99,6 +100,7 @@ pub fn run() {
         .manage(update::Pending::default())
         .invoke_handler(tauri::generate_handler![
             commands::recent_list,
+            windows::window_focus,
             formats::board_read,
             formats::board_write,
             formats::board_text,
@@ -117,6 +119,7 @@ pub fn run() {
             settings::gh_status,
             settings::shells_list,
             free::free_status,
+            free::free_wake,
             free::free_restart,
             free::free_providers,
             free::free_keys,
@@ -162,6 +165,7 @@ pub fn run() {
             tools::present::present_file,
             tools::present::present_reply,
             chat_commands::chat_stop,
+            chat_commands::chat_warm,
             chat_commands::chat_set,
             chat_commands::chat_seen,
             chat_commands::chat_mark_long,
@@ -288,6 +292,19 @@ pub fn run() {
             let settings_file = settings::path(&app.state::<store::DataDir>());
             app.state::<Runtime>().attach_accounts(app.state::<Arc<accounts::Accounts>>().inner().clone(), Arc::new(move || settings::load(&settings_file)));
             app.state::<Arc<accounts::Accounts>>().attach(app.handle().clone());
+            let sleeper = app.state::<Runtime>().inner().clone();
+            let router = free.clone();
+            let handle = app.handle().clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(agent::runtime::IDLE_CHECK);
+                sleeper.sleep_idle(agent::runtime::SLEEP_AFTER);
+                handle.state::<studio::Studios>().close_idle(agent::runtime::SLEEP_AFTER);
+                handle.state::<windows::Resting>().rest_idle(&handle);
+                // AVISO: sem checar busy() o router morre no meio de um turno longo de um chat free.
+                if sleeper.busy() == 0 {
+                    router.sleep_idle(agent::runtime::SLEEP_AFTER);
+                }
+            });
             let watched = app.state::<Arc<accounts::Accounts>>().inner().clone();
             std::thread::spawn(move || loop {
                 watched.refresh_all(false);

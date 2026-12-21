@@ -10,11 +10,12 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use crate::vault::Vault;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, State};
 
 const VERSION: &str = include_str!("../../../vendor/freellmapi/VERSION");
 const NOT_RUNNING: &str = "The router isn't running";
+const WAKE_WAIT: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -34,6 +35,7 @@ pub struct FreeStatus {
     pub phase: FreePhase,
     pub version: String,
     pub catalog: u64,
+    pub has_keys: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -74,34 +76,41 @@ struct Shared {
     catalog: u64,
     nvidia_synced: u64,
     favorites: Vec<String>,
+    has_keys: Option<bool>,
+    used: Instant,
 }
 
 pub struct Free {
     shared: Mutex<Shared>,
     syncing: Mutex<()>,
+    waking: Mutex<()>,
     generation: AtomicU64,
     data: PathBuf,
     version: String,
     retry: Duration,
     vault: Box<dyn Vault>,
+    locate: fn() -> Located,
     notify: Box<dyn Fn(&FreeStatus) + Send + Sync>,
 }
 
 impl Free {
     pub fn new(data: PathBuf, notify: impl Fn(&FreeStatus) + Send + Sync + 'static) -> Arc<Self> {
         let vault = crate::vault::system("free-router", &data);
-        Self::with(data, VERSION.trim().to_string(), Duration::from_secs(5), vault, notify)
+        Self::with(data, VERSION.trim().to_string(), Duration::from_secs(5), vault, service::locate, notify)
     }
 
-    pub fn with(data: PathBuf, version: String, retry: Duration, vault: Box<dyn Vault>, notify: impl Fn(&FreeStatus) + Send + Sync + 'static) -> Arc<Self> {
+    pub fn with(data: PathBuf, version: String, retry: Duration, vault: Box<dyn Vault>, locate: fn() -> Located, notify: impl Fn(&FreeStatus) + Send + Sync + 'static) -> Arc<Self> {
+        let has_keys = std::fs::read_to_string(data.join("has-keys")).ok().map(|s| s.trim() == "1");
         Arc::new(Self {
-            shared: Mutex::new(Shared { phase: FreePhase::Stopped, port: None, pid: None, token: None, unified: None, catalog: 0, nvidia_synced: 0, favorites: Vec::new() }),
+            shared: Mutex::new(Shared { phase: FreePhase::Stopped, port: None, pid: None, token: None, unified: None, catalog: 0, nvidia_synced: 0, favorites: Vec::new(), has_keys, used: Instant::now() }),
             syncing: Mutex::new(()),
+            waking: Mutex::new(()),
             generation: AtomicU64::new(0),
             data,
             version,
             retry,
             vault,
+            locate,
             notify: Box::new(notify),
         })
     }
@@ -186,7 +195,49 @@ impl Free {
 
     pub fn status(&self) -> FreeStatus {
         let s = self.lock();
-        FreeStatus { phase: s.phase.clone(), version: self.version.clone(), catalog: s.catalog }
+        FreeStatus { phase: s.phase.clone(), version: self.version.clone(), catalog: s.catalog, has_keys: s.has_keys == Some(true) }
+    }
+
+    pub fn known_keys(&self) -> Option<bool> {
+        self.lock().has_keys
+    }
+
+    fn learn_keys(&self, has: bool) {
+        if self.lock().has_keys.replace(has) == Some(has) {
+            return;
+        }
+        let _ = std::fs::create_dir_all(&self.data);
+        let _ = std::fs::write(self.data.join("has-keys"), if has { "1" } else { "0" });
+        self.announce();
+    }
+
+    pub fn touch(&self) {
+        self.lock().used = Instant::now();
+    }
+
+    pub fn wake(self: &Arc<Self>) {
+        let _one = self.waking.lock().unwrap_or_else(|e| e.into_inner());
+        self.touch();
+        if self.status().phase == FreePhase::Stopped {
+            self.start((self.locate)());
+        }
+        let end = Instant::now() + WAKE_WAIT;
+        while self.status().phase == FreePhase::Starting && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    pub fn sleep_idle(&self, after: Duration) -> bool {
+        let _one = self.waking.lock().unwrap_or_else(|e| e.into_inner());
+        let quiet = {
+            let s = self.lock();
+            matches!(s.phase, FreePhase::Running { .. }) && s.used.elapsed() >= after
+        };
+        if quiet {
+            self.stop();
+            self.announce();
+        }
+        quiet
     }
 
     pub fn secrets(&self) -> Vec<String> {
@@ -266,7 +317,9 @@ impl Free {
     }
 
     pub fn keys(&self) -> Result<Vec<FreeKey>, String> {
-        self.link(admin::keys)
+        let keys = self.link(admin::keys)?;
+        self.learn_keys(!keys.is_empty());
+        Ok(keys)
     }
 
     pub fn models(&self) -> Result<Vec<FreeModel>, String> {
@@ -320,6 +373,7 @@ impl Free {
     pub fn sync_nvidia_now(self: &Arc<Self>) {
         let free = self.clone();
         std::thread::spawn(move || {
+            let _ = free.keys();
             if free.sync_nvidia() {
                 free.announce();
             }
@@ -348,14 +402,27 @@ impl Free {
 }
 
 pub fn start_app(free: &Arc<Free>) {
-    free.start(service::locate());
+    if free.known_keys().is_none() {
+        free.start((free.locate)());
+    }
 }
 
 #[tauri::command]
 pub async fn free_status(free: State<'_, Arc<Free>>) -> Result<FreeStatus, String> {
     let free = free.inner().clone();
     blocking(move || {
+        free.touch();
         free.refresh_usage();
+        Ok(free.status())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn free_wake(free: State<'_, Arc<Free>>) -> Result<FreeStatus, String> {
+    let free = free.inner().clone();
+    blocking(move || {
+        free.wake();
         Ok(free.status())
     })
     .await
@@ -374,34 +441,57 @@ pub async fn free_restart(free: State<'_, Arc<Free>>) -> Result<FreeStatus, Stri
 #[tauri::command]
 pub async fn free_providers(free: State<'_, Arc<Free>>) -> Result<Vec<Provider>, String> {
     let free = free.inner().clone();
-    blocking(move || free.providers()).await
+    blocking(move || {
+        free.wake();
+        free.providers()
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn free_models(free: State<'_, Arc<Free>>) -> Result<Vec<FreeModel>, String> {
     let free = free.inner().clone();
-    blocking(move || free.models()).await
+    blocking(move || {
+        free.wake();
+        free.models()
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn free_keys(free: State<'_, Arc<Free>>) -> Result<Vec<FreeKey>, String> {
     let free = free.inner().clone();
-    blocking(move || free.keys()).await
+    blocking(move || {
+        free.wake();
+        free.keys()
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn free_key_add(free: State<'_, Arc<Free>>, platform: String, key: String, label: String) -> Result<Vec<FreeKey>, String> {
     let free = free.inner().clone();
-    blocking(move || free.add_key(&platform, &key, &label)).await
+    blocking(move || {
+        free.wake();
+        free.add_key(&platform, &key, &label)
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn free_key_remove(free: State<'_, Arc<Free>>, id: String) -> Result<Vec<FreeKey>, String> {
     let free = free.inner().clone();
-    blocking(move || free.remove_key(&id)).await
+    blocking(move || {
+        free.wake();
+        free.remove_key(&id)
+    })
+    .await
 }
 
-pub fn launch_ctx(free: &Free, config_dir: impl FnOnce() -> Result<PathBuf, String>) -> Result<crate::agent::launch::FreeCtx, String> {
+pub fn launch_ctx(free: &Arc<Free>, config_dir: impl FnOnce() -> Result<PathBuf, String>) -> Result<crate::agent::launch::FreeCtx, String> {
+    if free.known_keys() != Some(false) {
+        free.wake();
+    }
     let endpoint = free.endpoint();
     let has_key = match endpoint {
         Some(_) => !free.keys().map_err(|_| crate::agent::launch::FREE_NOT_RUNNING.to_string())?.is_empty(),
@@ -428,6 +518,11 @@ mod tests {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("tests").join("fixtures").join("fake-freellm").join("fake-freellm.mjs")
     }
 
+    fn real() -> Located {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        service::locate_with(None, None, std::env::var_os("PATH"), root, root)
+    }
+
     fn located() -> Located {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
         service::locate_with(None, Some(fake().into()), std::env::var_os("PATH"), dir, dir)
@@ -435,11 +530,24 @@ mod tests {
 
     const FAVORITES: [&str; 4] = ["kimi-k3.1-pro", "glm-5.3-flash", "minimax-m3.1-flash", "nemotron-3-ultra-550b"];
 
+    fn open(dir: &Path) -> Arc<Free> {
+        let free = Free::with(dir.to_path_buf(), "0.16.75".into(), Duration::from_millis(100), Box::new(crate::vault::File(dir.join("vault"))), located, |_| {});
+        free.lock().favorites = FAVORITES.map(String::from).to_vec();
+        free
+    }
+
     fn rig() -> (tempfile::TempDir, Arc<Free>) {
         let dir = tempfile::tempdir().unwrap();
-        let free = Free::with(dir.path().to_path_buf(), "0.16.75".into(), Duration::from_millis(100), Box::new(crate::vault::File(dir.path().join("vault"))), |_| {});
-        free.lock().favorites = FAVORITES.map(String::from).to_vec();
+        let free = open(dir.path());
         (dir, free)
+    }
+
+    fn until(what: &str, ok: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(30);
+        while !ok() {
+            assert!(Instant::now() < end, "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(50));
+        }
     }
 
     fn wait(free: &Free, what: &str, ready: impl Fn(&FreePhase) -> bool) -> FreePhase {
@@ -623,19 +731,58 @@ mod tests {
     }
 
     #[test]
-    fn launch_ctx_reports_the_endpoint_and_whether_a_key_exists() {
+    fn launch_ctx_wakes_the_router_unless_it_is_known_to_have_no_key() {
         let (dir, free) = rig();
         let cfg = || Ok(dir.path().join("cfg"));
-        let stopped = launch_ctx(&free, cfg).unwrap();
-        assert_eq!((stopped.endpoint, stopped.has_key), (None, false));
-        free.start(located());
-        wait(&free, "running", running);
         let bare = launch_ctx(&free, cfg).unwrap();
         assert!(bare.endpoint.is_some() && !bare.has_key);
+        free.stop();
+        let asleep = launch_ctx(&free, cfg).unwrap();
+        assert_eq!((asleep.endpoint, asleep.has_key, free.status().phase), (None, false, FreePhase::Stopped));
+        free.wake();
         free.add_key("groq", "gsk_abcdefghijklmnopqrstuvwxyzQm4", "main").unwrap();
-        assert!(launch_ctx(&free, cfg).unwrap().has_key);
+        free.stop();
+        assert!(launch_ctx(&free, cfg).unwrap().endpoint.is_some());
         assert_eq!(launch_ctx(&free, || Err("boom".into())).err().as_deref(), Some("boom"));
         free.stop();
+    }
+
+    #[test]
+    fn a_stopped_router_wakes_on_demand_and_goes_back_to_sleep_when_quiet() {
+        let (_dir, free) = rig();
+        assert_eq!(free.status().phase, FreePhase::Stopped);
+        free.wake();
+        assert!(running(&free.status().phase));
+        assert!(!free.sleep_idle(Duration::from_secs(600)));
+        assert!(free.sleep_idle(Duration::ZERO));
+        assert_eq!((free.status().phase, free.endpoint()), (FreePhase::Stopped, None));
+        free.wake();
+        assert!(running(&free.status().phase));
+        free.stop();
+    }
+
+    #[test]
+    fn the_router_learns_whether_it_has_keys_and_remembers_it() {
+        let (dir, free) = rig();
+        assert_eq!((free.known_keys(), free.status().has_keys), (None, false));
+        free.wake();
+        until("keys known", || free.known_keys() == Some(false));
+        free.add_key("groq", "gsk_abcdefghijklmnopqrstuvwxyzQm4", "main").unwrap();
+        assert!(free.status().has_keys);
+        free.stop();
+        assert_eq!(open(dir.path()).known_keys(), Some(true));
+    }
+
+    #[test]
+    fn the_app_starts_the_router_only_while_it_does_not_know_about_keys() {
+        let (dir, free) = rig();
+        start_app(&free);
+        wait(&free, "running", running);
+        until("keys known", || free.known_keys() == Some(false));
+        free.stop();
+        let again = open(dir.path());
+        start_app(&again);
+        assert_eq!(again.status().phase, FreePhase::Stopped);
     }
 
     #[test]
@@ -688,9 +835,8 @@ mod tests {
     #[ignore]
     fn the_real_router_boots_and_answers() {
         let dir = tempfile::tempdir().unwrap();
-        let free = Free::with(dir.path().to_path_buf(), VERSION.trim().into(), Duration::from_millis(100), Box::new(crate::vault::File(dir.path().join("vault"))), |_| {});
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        free.start(service::locate_with(None, None, std::env::var_os("PATH"), root, root));
+        let free = Free::with(dir.path().to_path_buf(), VERSION.trim().into(), Duration::from_millis(100), Box::new(crate::vault::File(dir.path().join("vault"))), real, |_| {});
+        free.wake();
         wait(&free, "running", running);
         let (url, key) = free.endpoint().unwrap();
         assert!(key.starts_with("freellmapi-"));

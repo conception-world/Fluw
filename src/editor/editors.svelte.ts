@@ -3,7 +3,8 @@ import { absolutePath, fsListDir, fsReadText, fsWriteText, onFsChanged } from '.
 import { choose } from '../ui/confirm.svelte'
 import { toast } from '../ui/toast.svelte'
 import { inTauri, project } from '../lib/ipc'
-import { monaco } from './monaco'
+import type * as Monaco from 'monaco-editor'
+import { loadMonaco } from './lazy'
 import { isLuau } from '../chat/text'
 import { isInside, remap } from '../files/tree.svelte'
 import { copied, discardView, flushAll, moveKept, unsavedKeys, viewContent, viewDirtyAt, viewDirtyUnder } from '../workspace/views'
@@ -19,13 +20,14 @@ export const editors = $state<Groups & { drag: { path: string; from: number } | 
   docs: {},
 })
 
-const models = new Map<string, monaco.editor.ITextModel>()
+const models = new Map<string, Monaco.editor.ITextModel>()
+let api: typeof import('./monaco').monaco | null = null
 let nonce = 0
 
 const languageOf = (path: string) => (isLuau(path) ? 'luau' : undefined)
 
 function attach(path: string, text: string, saved: string) {
-  const model = monaco.editor.createModel(text, languageOf(path), monaco.Uri.file(path))
+  const model = api!.editor.createModel(text, languageOf(path), api!.Uri.file(path))
   models.set(path, model)
   editors.docs[path] = { saved, text, disk: null }
   model.onDidChangeContent(() => {
@@ -35,7 +37,8 @@ function attach(path: string, text: string, saved: string) {
 
 async function ensureModel(path: string) {
   if (models.has(path)) return
-  const text = await fsReadText(path)
+  const [text, loaded] = await Promise.all([fsReadText(path), loadMonaco()])
+  api = loaded.monaco
   if (!models.has(path)) attach(path, text, text)
 }
 

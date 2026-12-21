@@ -8,8 +8,8 @@
   import { inTauri } from '../lib/ipc'
   import { attach as attachStress, stressAttachments } from '../lib/stress'
   import { chats, currentMeta, draft, queueOf, queues, removeQueued, resume, send } from './state.svelte'
-  import { attachmentAdd, chatRemote, chatSet, chatStop, projectFiles } from './ipc'
-  import { applySuggestion, commandItems, nextMode, queuedLabel, type SuggestItem } from './composer'
+  import { attachmentAdd, chatRemote, chatSet, chatStop, chatWarm, projectFiles } from './ipc'
+  import { applySuggestion, commandItems, nextMode, queuedLabel, warmGate, type SuggestItem } from './composer'
   import { mergeDraft } from './ask'
   import { filter, checkAttachment, mentionItems, trigger } from './suggest'
   import { auto, watchAuto } from '../agent/auto.svelte'
@@ -32,6 +32,7 @@
   let chain: Promise<void> = Promise.resolve()
   let shown: string | null = null
   const saved = new Map<string, { text: string; attachments: Attachment[] }>()
+  const warmDue = warmGate(60_000)
 
   const meta = $derived(currentMeta())
   const queue = $derived(meta ? queues[meta.id] : null)
@@ -270,6 +271,7 @@
   function oninput() {
     dismissed = false
     caret = input?.selectionStart ?? text.length
+    if (meta && !running && text.trim() && warmDue(meta.id)) void chatWarm(meta.id).catch(() => {})
   }
 
   const track = () => (caret = input?.selectionStart ?? 0)

@@ -12,6 +12,9 @@ import type { Node as PMNode } from '@tiptap/pm/model'
 import { renderMarkdown, toggleTask, type RenderHost } from '../render/md'
 import { applyFolds, handleMdClick, handleMdKey, mdAction, type MdHandlers } from '../render/click'
 
+import { isNoteTarget, linkParts } from './links'
+
+export { isFileTarget, isNoteTarget, linkParts } from './links'
 export type NoteHost = {
   image: (target: string) => Promise<string | null>
   open: (target: string) => void
@@ -25,13 +28,6 @@ export type NoteHost = {
 
 export const WIKILINK = /^(!?)\[\[([^[\]\n]+?)\]\]/
 
-export function linkParts(inner: string) {
-  const bar = inner.indexOf('|')
-  const target = (bar < 0 ? inner : inner.slice(0, bar)).replace(/\\+$/, '').trim()
-  const alias = bar < 0 ? '' : inner.slice(bar + 1).trim()
-  return { target: target.replace(/#.*$/, ''), label: alias || target }
-}
-
 export function tagRanges(text: string): { from: number; to: number; name: string }[] {
   return [...text.matchAll(/(^|[\s(])#([\p{L}\p{N}_/-]+)/gu)]
     .filter((m) => !/^\d+$/.test(m[2]))
@@ -42,10 +38,6 @@ export function tagRanges(text: string): { from: number; to: number; name: strin
 }
 
 export const isImagePath = (path: string) => /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(path)
-const FILE_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif', 'mp4', 'webm', 'mov', 'mkv', 'avi', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'glb', 'gltf', 'fbx', 'obj', 'blend', 'pdf', 'docx', 'xlsx', 'pptx', 'txt', 'csv', 'json', 'lua', 'luau', 'ts', 'js', 'py', 'rs', 'toml', 'yaml', 'yml', 'canvas', 'rbxm', 'rbxl', 'rbxmx', 'rbxlx', 'psd', 'tga', 'tif', 'tiff', 'doc', 'xls', 'ppt', 'odt', 'rtf', 'xml', 'html', 'htm', 'css', 'scss', 'tsx', 'jsx', 'svelte', 'vue', 'mjs', 'cjs', 'sh', 'ps1', 'bat', 'c', 'cpp', 'h', 'cs', 'go', 'java', 'rb', 'php', 'sql', 'ini', 'cfg', 'env', 'lock', 'log', 'zip', 'rar', '7z', 'tar', 'gz'])
-
-export const isFileTarget = (target: string) => FILE_EXT.has(/\.([A-Za-z0-9]+)$/.exec(target.trim())?.[1].toLowerCase() ?? '')
-export const isNoteTarget = (target: string) => !!target.trim() && !isFileTarget(target)
 
 const loadInto = (img: HTMLImageElement, target: string, host?: NoteHost) => {
   if (!host || /^(data:|https?:)/i.test(target)) return void (img.src = target)

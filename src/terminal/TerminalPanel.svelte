@@ -2,7 +2,6 @@
   import { tick } from 'svelte'
   import { Minus, Plus, Terminal as TerminalIcon, X } from '@lucide/svelte'
   import IconButton from '../ui/IconButton.svelte'
-  import TerminalView from './TerminalView.svelte'
   import YeetLog from '../yeet/YeetLog.svelte'
   import OutputView from '../studio/OutputView.svelte'
   import { PINNED_NAMES, addTerminal, closePinned, closeTerminal, panelEmpty, renameTerminal, terms, type PinnedId } from './terminals.svelte'
@@ -118,7 +117,7 @@
     <OutputView />
   {/if}
   {#each terms.tabs as tab (tab.id)}
-    <TerminalView {tab} visible={tab.id === terms.active && frame.effective.panel.mode === 'docked'} />
+    {#await import('./TerminalView.svelte') then { default: TerminalView }}<TerminalView {tab} visible={tab.id === terms.active && frame.effective.panel.mode === 'docked'} />{/await}
   {/each}
 </div>
 
